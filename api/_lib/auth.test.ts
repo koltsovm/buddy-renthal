@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import { AuthRetryableFetchError, type SupabaseClient } from '@supabase/supabase-js';
 import { describe, expect, it, vi } from 'vitest';
 
 import { getAccessToken, requireUser } from './auth.js';
@@ -36,6 +36,12 @@ describe('requireUser', () => {
     await expect(requireUser(withAuth('Bearer bad'), () => client)).rejects.toMatchObject({
       status: 401,
     });
+  });
+
+  it('rethrows a Supabase outage instead of answering 401', async () => {
+    const outage = new AuthRetryableFetchError('Bad Gateway', 502);
+    const client = fakeClient({ data: { user: null }, error: outage });
+    await expect(requireUser(withAuth('Bearer tok'), () => client)).rejects.toBe(outage);
   });
 
   it('returns the user and the user-scoped client', async () => {

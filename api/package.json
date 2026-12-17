@@ -7,7 +7,7 @@
     "lint": "eslint . --ext .ts",
     "lint:fix": "eslint . --ext .ts --fix",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run --config _lib/vitest.config.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.39.0",
