@@ -1,23 +1,23 @@
-import { expect,test } from '@playwright/test';
+import { expect, test } from "@playwright/test";
 
-test('should have title', async ({ page }) => {
-  await page.goto('/');
+test("should have title", async ({ page }) => {
+  await page.goto("/");
   await expect(page).toHaveTitle(/Братский прокат/);
 });
 
-test('should have login form', async ({ page }) => {
-  await page.goto('/');
-  await expect(page.getByRole('button', { name: 'Войти' })).toBeVisible();
+test("should have login form", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: "Войти" })).toBeVisible();
 });
 
-test('should redirect to groups when authenticated', async ({ page }) => {
-  await page.goto('/');
+test("should redirect to groups when authenticated", async ({ page }) => {
+  await page.goto("/");
 
-  await page.getByRole('button', { name: 'Войти' }).click();
+  await page.getByRole("button", { name: "Войти" }).click();
 
-  await page.getByPlaceholder('Email').fill('test@example.com');
-  await page.getByPlaceholder('Password').fill('password123');
-  await page.getByRole('button', { name: 'Sign In' }).click();
+  await page.getByPlaceholder("Email").fill("test@example.com");
+  await page.getByPlaceholder("Password").fill("password123");
+  await page.getByRole("button", { name: "Sign In" }).click();
 
   await expect(page).toHaveURL(/groups/);
 });

@@ -19,9 +19,9 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50">
-      <div className="max-w-md w-full space-y-6 p-8 bg-white rounded-lg shadow">
-        <div className="flex items-center justify-between mb-4">
+    <div className="flex min-h-screen items-center justify-center bg-gray-50">
+      <div className="w-full max-w-md space-y-6 rounded-lg bg-white p-8 shadow">
+        <div className="mb-4 flex items-center justify-between">
           <Button size="sm" variant="outline" onClick={() => navigate("/")}>
             Вернуться на главную
           </Button>
@@ -67,8 +67,8 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={loginMutation.isPending}
-            className={`w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 ${
-              loginMutation.isPending ? "opacity-70 cursor-not-allowed" : ""
+            className={`flex w-full justify-center rounded-md border border-transparent bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${
+              loginMutation.isPending ? "cursor-not-allowed opacity-70" : ""
             }`}
           >
             {loginMutation.isPending ? "Вход..." : "Sign In"}
@@ -77,7 +77,10 @@ export default function LoginPage() {
 
         <p className="text-center text-sm text-gray-600">
           Нет аккаунта?{" "}
-          <Link to="/register" className="font-medium text-blue-600 hover:text-blue-500">
+          <Link
+            to="/register"
+            className="font-medium text-blue-600 hover:text-blue-500"
+          >
             Зарегистрироваться
           </Link>
         </p>

@@ -9,7 +9,12 @@ import globals from "globals";
 import tseslint from "typescript-eslint";
 
 export default defineConfig(
-  globalIgnores(["**/dist/", "**/coverage/", "test-results/", "playwright-report/"]),
+  globalIgnores([
+    "**/dist/",
+    "**/coverage/",
+    "test-results/",
+    "playwright-report/",
+  ]),
   js.configs.recommended,
   tseslint.configs.recommended,
   {
@@ -17,7 +22,10 @@ export default defineConfig(
     rules: {
       "simple-import-sort/imports": "error",
       "simple-import-sort/exports": "error",
-      "@typescript-eslint/no-unused-vars": ["error", { ignoreRestSiblings: true }],
+      "@typescript-eslint/no-unused-vars": [
+        "error",
+        { ignoreRestSiblings: true },
+      ],
     },
   },
   {
@@ -33,7 +41,12 @@ export default defineConfig(
     settings: { react: { version: "18.3" } },
   },
   {
-    files: ["api/**/*.ts", "*.{js,mjs,ts}", "client/*.{js,cjs,ts}", "tests/**/*.ts"],
+    files: [
+      "api/**/*.ts",
+      "*.{js,mjs,ts}",
+      "client/*.{js,cjs,ts}",
+      "tests/**/*.ts",
+    ],
     languageOptions: { globals: globals.node },
   },
   prettier,
