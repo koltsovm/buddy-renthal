@@ -24,7 +24,7 @@ export default defineConfig(
       "simple-import-sort/exports": "error",
       "@typescript-eslint/no-unused-vars": [
         "error",
-        { ignoreRestSiblings: true },
+        { ignoreRestSiblings: true, argsIgnorePattern: "^_" },
       ],
     },
   },
