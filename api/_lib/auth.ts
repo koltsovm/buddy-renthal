@@ -1,0 +1,27 @@
+import type { SupabaseClient, User } from '@supabase/supabase-js';
+
+import { ApiError } from './errors.js';
+import { createUserClient } from './supabase.js';
+
+const BEARER_RE = /^Bearer\s+(\S+)\s*$/i;
+
+export function getAccessToken(req: Request): string | null {
+  const header = req.headers.get('Authorization');
+  if (!header) return null;
+  const match = BEARER_RE.exec(header);
+  return match ? match[1] : null;
+}
+
+export async function requireUser(
+  req: Request,
+  makeClient: (token: string) => SupabaseClient = createUserClient,
+): Promise<{ user: User; db: SupabaseClient }> {
+  const token = getAccessToken(req);
+  if (!token) throw new ApiError(401, 'Unauthorized');
+
+  const db = makeClient(token);
+  const { data, error } = await db.auth.getUser(token);
+  if (error || !data.user) throw new ApiError(401, 'Unauthorized');
+
+  return { user: data.user, db };
+}
