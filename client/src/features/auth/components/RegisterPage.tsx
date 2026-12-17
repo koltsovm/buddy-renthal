@@ -1,9 +1,10 @@
 import React from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { z } from "zod";
+
+import { Button } from "@/components/ui/button";
 import { useRegister } from "@/hooks/useAuth";
 import { type RegisterRequest } from "@/lib/authApi";
-import { Button } from "@/components/ui/button";
 
 const nameSchema = z.string().min(2, "Имя должно содержать минимум 2 символа");
 const emailSchema = z.string().email("Введите корректный email");
@@ -11,7 +12,7 @@ const passwordSchema = z
   .string()
   .min(16, "Пароль должен быть не короче 16 символов")
   .refine(
-    (val) => /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(val),
+    (val) => /[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/.test(val),
     "Пароль должен содержать хотя бы один спецсимвол"
   );
 
@@ -209,12 +210,9 @@ export default function RegisterPage() {
 
         <p className="text-center text-sm text-gray-600">
           Уже есть аккаунт?{" "}
-          <span
-            onClick={() => navigate("/login")}
-            className="font-medium text-blue-600 hover:text-blue-500 cursor-pointer"
-          >
+          <Link to="/login" className="font-medium text-blue-600 hover:text-blue-500">
             Войти
-          </span>
+          </Link>
         </p>
       </div>
     </div>

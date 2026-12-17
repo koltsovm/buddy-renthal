@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, expect,it } from "vitest";
 import { z } from "zod";
 
 const nameSchema = z.string().min(2, "Имя должно содержать минимум 2 символа");
@@ -7,7 +7,7 @@ const passwordSchema = z
   .string()
   .min(16, "Пароль должен быть не короче 16 символов")
   .refine(
-    (val) => /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(val),
+    (val) => /[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/.test(val),
     "Пароль должен содержать хотя бы один спецсимвол"
   );
 

@@ -1,7 +1,8 @@
 import React from "react";
-import { useNavigate } from "react-router-dom";
-import { useLogin } from "@/hooks/useAuth";
+import { Link, useNavigate } from "react-router-dom";
+
 import { Button } from "@/components/ui/button";
+import { useLogin } from "@/hooks/useAuth";
 
 export default function LoginPage() {
   const navigate = useNavigate();
@@ -76,12 +77,9 @@ export default function LoginPage() {
 
         <p className="text-center text-sm text-gray-600">
           Нет аккаунта?{" "}
-          <span
-            onClick={() => navigate("/register")}
-            className="font-medium text-blue-600 hover:text-blue-500 cursor-pointer"
-          >
+          <Link to="/register" className="font-medium text-blue-600 hover:text-blue-500">
             Зарегистрироваться
-          </span>
+          </Link>
         </p>
       </div>
     </div>

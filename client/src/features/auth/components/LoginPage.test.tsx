@@ -1,8 +1,9 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { fireEvent,render, screen } from "@testing-library/react";
 import React from "react";
+import { MemoryRouter } from "react-router-dom";
+import { beforeEach,describe, expect, it, vi } from "vitest";
+
 import LoginPage from "./LoginPage";
 
 const mockMutate = vi.fn();
@@ -13,13 +14,15 @@ vi.mock("@/hooks/useAuth", () => ({
 
 const createWrapper = () => {
   const queryClient = new QueryClient();
-  return ({ children }: { children: React.ReactNode }) => (
+  return function Wrapper({ children }: { children: React.ReactNode }) {
+    return (
     <QueryClientProvider client={queryClient}>
       <MemoryRouter initialEntries={["/login"]}>
         {children}
       </MemoryRouter>
     </QueryClientProvider>
-  );
+    );
+  };
 };
 
 describe("LoginPage", () => {

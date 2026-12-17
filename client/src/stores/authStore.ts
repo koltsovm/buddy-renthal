@@ -1,20 +1,24 @@
 import { create } from "zustand";
 
+import { type AuthResponse } from "@/lib/authApi";
+
+type AuthUser = NonNullable<AuthResponse["data"]>["user"];
+
 interface AuthStore {
-  user: any; // TODO: заменить на строгий тип пользователя (исправить позже)
+  user: AuthUser | null;
   isAuthenticated: boolean;
-  login: (userData: any) => void; // TODO: заменить на строгий тип (исправить позже)
-  register: (userData: any) => void; // TODO: заменить на строгий тип (исправить позже)
+  login: (userData: AuthUser) => void;
+  register: (userData: AuthUser) => void;
   logout: () => void;
 }
 
 export const useAuthStore = create<AuthStore>((set) => ({
   user: null,
   isAuthenticated: false,
-  login: (userData: any) => {
+  login: (userData: AuthUser) => {
     set({ user: userData, isAuthenticated: true });
   },
-  register: (userData: any) => {
+  register: (userData: AuthUser) => {
     set({ user: userData, isAuthenticated: true });
   },
   logout: () => {
