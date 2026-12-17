@@ -1,4 +1,9 @@
-import { isAuthRetryableFetchError, type SupabaseClient, type User } from '@supabase/supabase-js';
+import {
+  isAuthApiError,
+  isAuthRetryableFetchError,
+  type SupabaseClient,
+  type User,
+} from '@supabase/supabase-js';
 
 import { ApiError } from './errors.js';
 import { createUserClient } from './supabase.js';
@@ -23,6 +28,9 @@ export async function requireUser(
   const { data, error } = await db.auth.getUser(token);
   // Сбой сети или 5xx у Supabase — не повод разлогинивать пользователя: пусть станет 500.
   if (isAuthRetryableFetchError(error)) throw error;
+  if (isAuthApiError(error) && error.status === 429) {
+    throw new ApiError(429, 'Слишком много попыток, повторите вход позже');
+  }
   if (error || !data.user) throw new ApiError(401, 'Unauthorized');
 
   return { user: data.user, db };

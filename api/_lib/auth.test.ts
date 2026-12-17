@@ -1,4 +1,4 @@
-import { AuthRetryableFetchError, type SupabaseClient } from '@supabase/supabase-js';
+import { AuthApiError, AuthRetryableFetchError, type SupabaseClient } from '@supabase/supabase-js';
 import { describe, expect, it, vi } from 'vitest';
 
 import { getAccessToken, requireUser } from './auth.js';
@@ -42,6 +42,17 @@ describe('requireUser', () => {
     const outage = new AuthRetryableFetchError('Bad Gateway', 502);
     const client = fakeClient({ data: { user: null }, error: outage });
     await expect(requireUser(withAuth('Bearer tok'), () => client)).rejects.toBe(outage);
+  });
+
+  it('answers 429 when Supabase rate-limits the check', async () => {
+    const client = fakeClient({
+      data: { user: null },
+      error: new AuthApiError('Too many requests', 429, 'over_request_rate_limit'),
+    });
+    await expect(requireUser(withAuth('Bearer tok'), () => client)).rejects.toMatchObject({
+      status: 429,
+      error: 'Слишком много попыток, повторите вход позже',
+    });
   });
 
   it('returns the user and the user-scoped client', async () => {

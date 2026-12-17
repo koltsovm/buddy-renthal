@@ -8,15 +8,31 @@ const AUTH_OPTIONS = {
   detectSessionInUrl: false,
 };
 
+export const SUPABASE_TIMEOUT_MS = 5000;
+
+// Зависший Supabase не должен держать функцию до лимита Vercel: обрываем запрос по таймауту.
+// supabase-js превращает такой обрыв в AuthRetryableFetchError, и handle отвечает 500.
+export function fetchWithTimeout(
+  input: Parameters<typeof fetch>[0],
+  init: RequestInit = {},
+): Promise<Response> {
+  const timeout = AbortSignal.timeout(SUPABASE_TIMEOUT_MS);
+  const signal = init.signal ? AbortSignal.any([init.signal, timeout]) : timeout;
+  return fetch(input, { ...init, signal });
+}
+
 export function createAnonClient(): SupabaseClient {
   const { SUPABASE_URL, SUPABASE_ANON_KEY } = getEnv();
-  return createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: AUTH_OPTIONS });
+  return createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    auth: AUTH_OPTIONS,
+    global: { fetch: fetchWithTimeout },
+  });
 }
 
 export function createUserClient(accessToken: string): SupabaseClient {
   const { SUPABASE_URL, SUPABASE_ANON_KEY } = getEnv();
   return createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
     auth: AUTH_OPTIONS,
-    global: { headers: { Authorization: `Bearer ${accessToken}` } },
+    global: { fetch: fetchWithTimeout, headers: { Authorization: `Bearer ${accessToken}` } },
   });
 }
