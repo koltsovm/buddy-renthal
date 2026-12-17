@@ -56,3 +56,6 @@ uploads/
 
 # Other
 TECH_DEBT.md
+
+# Claude Code local settings
+.claude/settings.local.json

@@ -156,6 +156,31 @@ tests/          # E2E (Playwright)
 - Проверить финальный `git diff` перед коммитом.
 - Имя коммита только на английском языке в соответствии с соглашением о коммитах (feature/fix и т.д. + кратко что сделано)
 
+## 6.1 Агентский workflow (обязателен для всех агентов: Claude Code, Codex и др.)
+
+Задачи живут в GitHub Issues. Одна issue = одна ветка = один PR.
+
+| Шаг | Кто | Модель (Claude Code) | Команда |
+|---|---|---|---|
+| Спецификация → issue | `planner` | Opus, effort high | `/new-task <идея>` |
+| Ветка + код по спецификации | `coder` или Codex | Sonnet, effort medium | `/implement <N>` |
+| Коммит | `committer` | Haiku | `/ship` |
+| Ревью diff ветки | `reviewer` + скилл code-review | Opus, effort high | `/ship` |
+| Push + PR | `pr-opener` | Haiku | `/ship` |
+| Ревью и squash merge | Michael | — | GitHub |
+
+**Ветки:** `<type>/<issue>-<slug>`, type = feat | fix | chore | docs | refactor | test. Пример: `feat/12-booking-form`. В `main` напрямую не коммитим и не пушим.
+
+**Коммиты:** Conventional Commits на английском: `<type>(<scope>): <summary>`, ≤72 символа, повелительное наклонение. В теле: `Refs #<issue>`, при закрытии техдолга `Closes TD-NNN`.
+scope: auth, groups, equipment, bookings, expenses, api, db, ui, infra.
+
+**Роли:**
+- Агент, пишущий код (в т.ч. Codex), работает только по спецификации issue, не коммитит, не пушит, не открывает PR. Неясно — спрашивает.
+- Коммит, ревью и PR — только через `/ship` в Claude Code.
+- Ревьюер блокирует PR при: баге, нарушении AGENTS.md / PRODUCT.md, проблеме безопасности, красных проверках. Не больше 2 кругов исправлений, потом решает пользователь.
+- Неблокирующие замечания и находки вне задачи — в TECH_DEBT.md.
+- PR мержит только пользователь.
+
 ## 7. Restrictions
 
 **Нельзя менять без моего согласования:**
