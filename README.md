@@ -92,18 +92,10 @@ npx playwright test  # E2E тесты
 
 ### Локальная разработка
 
-1. Установите PostgreSQL
-2. Настройте Supabase (либо локально, либо используйте Supabase Free)
-3. Установите переменные окружения из `.env.example`
-4. Запустите сервер API:
-   ```bash
-   npm run dev --workspace=api
-   ```
-
-5. Запустите фронтенд:
-   ```bash
-   npm run dev --workspace=client
-   ```
+1. `npm install`
+2. `npx supabase start` (нужен Docker), скопировать `.env.example` в `.env` и вписать `API URL` и `anon key` из вывода.
+3. `npx vercel dev` — поднимает клиент и `/api/*` на одном порту (при первом запуске потребуется `vercel login` / `vercel link`).
+4. Проверка: `curl http://localhost:3000/api/health`.
 
 ### Развертывание в Vercel
 

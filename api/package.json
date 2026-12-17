@@ -4,24 +4,18 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "node --watch src/index.ts",
-    "build": "tsc",
     "lint": "eslint . --ext .ts",
     "lint:fix": "eslint . --ext .ts --fix",
     "typecheck": "tsc --noEmit",
-    "test": "vitest"
+    "test": "vitest run --config _lib/vitest.config.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.39.0",
-    "cors": "^2.8.5",
-    "express": "^4.18.2",
     "zod": "^3.22.0"
   },
   "devDependencies": {
-    "@types/cors": "^2.8.5",
-    "@types/express": "^4.17.21",
+    "@types/node": "^20.19.43",
     "eslint": "^8.56.0",
-    "jsdom": "^23.0.0",
     "typescript": "^5.0.0",
     "vitest": "^1.2.0"
   }

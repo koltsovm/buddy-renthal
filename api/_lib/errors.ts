@@ -1,17 +1,10 @@
 import { z } from 'zod';
 
-export const ApiErrorSchema = z.object({
-  error: z.string(),
-  message: z.string().optional()
-});
-
-export type ApiError = z.infer<typeof ApiErrorSchema>;
-
 export class ApiError extends Error {
   constructor(
     public status: number,
     public error: string,
-    public message?: string
+    message?: string
   ) {
     super(message || error);
     this.name = 'ApiError';
