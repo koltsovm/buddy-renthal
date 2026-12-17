@@ -1,5 +1,6 @@
+import { Clock, DollarSign, History, Map } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { Map, Clock, DollarSign, History } from "lucide-react";
+
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -61,17 +62,23 @@ export default function LandingPage() {
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <nav className="sticky top-0 z-50 bg-background/95 backdrop-blur border-b border-border">
-        <div className="container mx-auto px-6 h-16 flex items-center justify-between">
+    <div className="bg-background text-foreground min-h-screen">
+      <nav className="bg-background/95 border-border sticky top-0 z-50 border-b backdrop-blur">
+        <div className="container mx-auto flex h-16 items-center justify-between px-6">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center text-white font-bold">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-600 font-bold text-white">
               B
             </div>
-            <span className="text-xl font-bold tracking-tight">Братский прокат</span>
+            <span className="text-xl font-bold tracking-tight">
+              Братский прокат
+            </span>
           </div>
           <div className="flex items-center gap-4">
-            <Button size="sm" variant="ghost" onClick={() => navigate("/login")}>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => navigate("/login")}
+            >
               Войти
             </Button>
             <Button size="sm">Создать группу</Button>
@@ -80,22 +87,26 @@ export default function LandingPage() {
       </nav>
 
       <main>
-        <section className="py-24 px-6 overflow-hidden">
+        <section className="overflow-hidden px-6 py-24">
           <div className="container mx-auto">
-            <div className="grid lg:grid-cols-2 gap-12 items-center">
-              <div className="space-y-6 max-w-lg">
-                <h1 className="text-4xl lg:text-6xl font-bold tracking-tight leading-tight">
+            <div className="grid items-center gap-12 lg:grid-cols-2">
+              <div className="max-w-lg space-y-6">
+                <h1 className="text-4xl font-bold leading-tight tracking-tight lg:text-6xl">
                   Совместное владение техникой
                   <br />
                   без лишних хлопот
                 </h1>
-                <p className="text-lg text-muted-foreground leading-relaxed max-w-xl">
+                <p className="text-muted-foreground max-w-xl text-lg leading-relaxed">
                   Бронируйте мотоциклы, лодки и квадроциклы в общем календаре,
                   ведите учёт мото-часов и делите расходы внутри закрытой группы
                   собственников.
                 </p>
-                <div className="flex flex-col sm:flex-row gap-4 pt-4">
-                  <Button size="lg" className="w-full sm:w-auto" onClick={() => navigate("/login")}>
+                <div className="flex flex-col gap-4 pt-4 sm:flex-row">
+                  <Button
+                    size="lg"
+                    className="w-full sm:w-auto"
+                    onClick={() => navigate("/login")}
+                  >
                     Войти
                   </Button>
                   <Button
@@ -119,17 +130,17 @@ export default function LandingPage() {
                   </CardHeader>
                   <CardContent className="space-y-6">
                     <div className="flex items-center gap-4 text-sm">
-                      <Map className="w-5 h-5 text-muted-foreground" />
+                      <Map className="text-muted-foreground h-5 w-5" />
                       <span>Участники группы</span>
                     </div>
                     <div className="flex items-center gap-4 text-sm">
-                      <div className="w-5 h-5 rounded-full bg-muted text-muted-foreground flex items-center justify-center">
+                      <div className="bg-muted text-muted-foreground flex h-5 w-5 items-center justify-center rounded-full">
                         <span className="text-[10px]">+</span>
                       </div>
                       <span>Техника в каталоге</span>
                     </div>
                     <div className="flex items-center gap-4 text-sm">
-                      <Clock className="w-5 h-5 text-muted-foreground" />
+                      <Clock className="text-muted-foreground h-5 w-5" />
                       <span>Активные бронирования</span>
                     </div>
                   </CardContent>
@@ -139,21 +150,23 @@ export default function LandingPage() {
           </div>
         </section>
 
-        <section className="py-24 px-6 border-y border-border">
+        <section className="border-border border-y px-6 py-24">
           <div className="container mx-auto">
-            <div className="text-center mb-16">
-              <h2 className="text-2xl font-semibold tracking-tight">Возможности</h2>
-              <p className="mt-4 text-muted-foreground">
+            <div className="mb-16 text-center">
+              <h2 className="text-2xl font-semibold tracking-tight">
+                Возможности
+              </h2>
+              <p className="text-muted-foreground mt-4">
                 всё необходимое для совместного использования техники
               </p>
             </div>
 
-            <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
               {features.map((feature) => (
                 <Card key={feature.title}>
                   <CardHeader>
-                    <div className="w-10 h-10 rounded-lg bg-muted flex items-center justify-center text-muted-foreground mb-4">
-                      <feature.icon className="w-5 h-5" />
+                    <div className="bg-muted text-muted-foreground mb-4 flex h-10 w-10 items-center justify-center rounded-lg">
+                      <feature.icon className="h-5 w-5" />
                     </div>
                     <CardTitle>{feature.title}</CardTitle>
                     <CardDescription>{feature.description}</CardDescription>
@@ -164,9 +177,9 @@ export default function LandingPage() {
           </div>
         </section>
 
-        <section className="py-24 px-6">
+        <section className="px-6 py-24">
           <div className="container mx-auto">
-            <div className="grid lg:grid-cols-2 gap-16 items-center">
+            <div className="grid items-center gap-16 lg:grid-cols-2">
               <div className="space-y-8">
                 <h2 className="text-2xl font-semibold tracking-tight">
                   Как это работает
@@ -174,12 +187,12 @@ export default function LandingPage() {
                 <div className="space-y-6">
                   {steps.map((step) => (
                     <div key={step.title} className="flex gap-4">
-                      <div className="flex-shrink-0 w-8 h-8 rounded-full bg-blue-600 text-white text-xs font-bold flex items-center justify-center">
+                      <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-blue-600 text-xs font-bold text-white">
                         {step.number}
                       </div>
                       <div>
                         <h3 className="font-semibold">{step.title}</h3>
-                        <p className="text-sm text-muted-foreground">
+                        <p className="text-muted-foreground text-sm">
                           {step.description}
                         </p>
                       </div>
@@ -189,8 +202,8 @@ export default function LandingPage() {
               </div>
 
               <div className="hidden lg:block">
-                <Card className="p-0 overflow-hidden">
-                  <div className="aspect-video bg-muted flex items-center justify-center">
+                <Card className="overflow-hidden p-0">
+                  <div className="bg-muted flex aspect-video items-center justify-center">
                     <div className="text-muted-foreground">
                       Здесь будет превью интерфейса
                     </div>
@@ -202,15 +215,15 @@ export default function LandingPage() {
         </section>
       </main>
 
-      <footer className="border-t border-border py-10 px-6">
-        <div className="container mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+      <footer className="border-border border-t px-6 py-10">
+        <div className="container mx-auto flex flex-col items-center justify-between gap-4 md:flex-row">
           <div className="flex items-center gap-2 text-sm">
-            <div className="w-6 h-6 rounded bg-blue-600 flex items-center justify-center text-white text-xs font-bold">
+            <div className="flex h-6 w-6 items-center justify-center rounded bg-blue-600 text-xs font-bold text-white">
               B
             </div>
             <span className="font-semibold">Братский прокат</span>
           </div>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-muted-foreground text-sm">
             Совместное владение техникой для закрытых групп собственников
           </p>
         </div>

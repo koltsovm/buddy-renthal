@@ -1,8 +1,9 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { fireEvent, render, screen } from "@testing-library/react";
 import React from "react";
+import { MemoryRouter } from "react-router-dom";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
 import LoginPage from "./LoginPage";
 
 const mockMutate = vi.fn();
@@ -13,13 +14,13 @@ vi.mock("@/hooks/useAuth", () => ({
 
 const createWrapper = () => {
   const queryClient = new QueryClient();
-  return ({ children }: { children: React.ReactNode }) => (
-    <QueryClientProvider client={queryClient}>
-      <MemoryRouter initialEntries={["/login"]}>
-        {children}
-      </MemoryRouter>
-    </QueryClientProvider>
-  );
+  return function Wrapper({ children }: { children: React.ReactNode }) {
+    return (
+      <QueryClientProvider client={queryClient}>
+        <MemoryRouter initialEntries={["/login"]}>{children}</MemoryRouter>
+      </QueryClientProvider>
+    );
+  };
 };
 
 describe("LoginPage", () => {
@@ -41,7 +42,9 @@ describe("LoginPage", () => {
     const { container } = render(<LoginPage />, { wrapper });
 
     const buttons = container.querySelectorAll("button");
-    const back = Array.from(buttons).find((b) => b.textContent?.includes("Вернуться на главную"));
+    const back = Array.from(buttons).find((b) =>
+      b.textContent?.includes("Вернуться на главную"),
+    );
     expect(back).toBeTruthy();
   });
 
@@ -49,9 +52,15 @@ describe("LoginPage", () => {
     const wrapper = createWrapper();
     const { container } = render(<LoginPage />, { wrapper });
 
-    const emailInput = container.querySelector('input[name="email"]') as HTMLInputElement;
-    const passwordInput = container.querySelector('input[name="password"]') as HTMLInputElement;
-    const submitButton = container.querySelector("button[type='submit']") as HTMLButtonElement;
+    const emailInput = container.querySelector(
+      'input[name="email"]',
+    ) as HTMLInputElement;
+    const passwordInput = container.querySelector(
+      'input[name="password"]',
+    ) as HTMLInputElement;
+    const submitButton = container.querySelector(
+      "button[type='submit']",
+    ) as HTMLButtonElement;
 
     fireEvent.change(emailInput, { target: { value: "test@example.com" } });
     fireEvent.change(passwordInput, { target: { value: "password123!" } });

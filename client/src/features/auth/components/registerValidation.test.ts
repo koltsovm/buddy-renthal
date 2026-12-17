@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, expect, it } from "vitest";
 import { z } from "zod";
 
 const nameSchema = z.string().min(2, "Имя должно содержать минимум 2 символа");
@@ -7,8 +7,8 @@ const passwordSchema = z
   .string()
   .min(16, "Пароль должен быть не короче 16 символов")
   .refine(
-    (val) => /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(val),
-    "Пароль должен содержать хотя бы один спецсимвол"
+    (val) => /[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/.test(val),
+    "Пароль должен содержать хотя бы один спецсимвол",
   );
 
 describe("register validation schemas", () => {
@@ -48,15 +48,17 @@ describe("register validation schemas", () => {
   });
 
   describe("combined register schema", () => {
-    const registerSchema = z.object({
-      name: nameSchema,
-      email: emailSchema,
-      password: passwordSchema,
-      confirmPassword: z.string(),
-    }).refine((data) => data.password === data.confirmPassword, {
-      path: ["confirmPassword"],
-      message: "Пароли не совпадают",
-    });
+    const registerSchema = z
+      .object({
+        name: nameSchema,
+        email: emailSchema,
+        password: passwordSchema,
+        confirmPassword: z.string(),
+      })
+      .refine((data) => data.password === data.confirmPassword, {
+        path: ["confirmPassword"],
+        message: "Пароли не совпадают",
+      });
 
     it("should accept valid registration data", () => {
       expect(() =>
@@ -65,7 +67,7 @@ describe("register validation schemas", () => {
           email: "ivan@example.com",
           password: "SecurePass123456!",
           confirmPassword: "SecurePass123456!",
-        })
+        }),
       ).not.toThrow();
     });
 
@@ -76,7 +78,7 @@ describe("register validation schemas", () => {
           email: "ivan@example.com",
           password: "SecurePass123456!",
           confirmPassword: "OtherPass123456!",
-        })
+        }),
       ).toThrow();
     });
 
@@ -87,7 +89,7 @@ describe("register validation schemas", () => {
           email: "ivan@example.com",
           password: "SecurePass123456!",
           confirmPassword: "SecurePass123456!",
-        })
+        }),
       ).toThrow();
     });
   });

@@ -1,6 +1,6 @@
-import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
-import { getEnv } from './env.js';
+import { getEnv } from "./env.js";
 
 const AUTH_OPTIONS = {
   persistSession: false,
@@ -17,7 +17,9 @@ export function fetchWithTimeout(
   init: RequestInit = {},
 ): Promise<Response> {
   const timeout = AbortSignal.timeout(SUPABASE_TIMEOUT_MS);
-  const signal = init.signal ? AbortSignal.any([init.signal, timeout]) : timeout;
+  const signal = init.signal
+    ? AbortSignal.any([init.signal, timeout])
+    : timeout;
   return fetch(input, { ...init, signal });
 }
 
@@ -33,6 +35,9 @@ export function createUserClient(accessToken: string): SupabaseClient {
   const { SUPABASE_URL, SUPABASE_ANON_KEY } = getEnv();
   return createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
     auth: AUTH_OPTIONS,
-    global: { fetch: fetchWithTimeout, headers: { Authorization: `Bearer ${accessToken}` } },
+    global: {
+      fetch: fetchWithTimeout,
+      headers: { Authorization: `Bearer ${accessToken}` },
+    },
   });
 }

@@ -12,14 +12,34 @@
     "build": "npm run build --workspace=client",
     "test": "npm run test --workspace=client -- --run && npm run test --workspace=api",
     "test:e2e": "npm run test:e2e --workspace=client",
-    "lint": "npm run lint --workspace=client",
-    "typecheck": "npm run typecheck --workspace=client && npm run typecheck --workspace=api"
+    "lint": "eslint .",
+    "typecheck": "npm run typecheck --workspace=client && npm run typecheck --workspace=api",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "devDependencies": {
-    "eslint": "^8.0.0",
-    "prettier": "^3.0.0",
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
+    "eslint-plugin-react": "^7.37.5",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-simple-import-sort": "^14.0.0",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.3",
+    "prettier-plugin-tailwindcss": "^0.8.1",
     "supabase": "^3.7.0",
     "typescript": "^5.0.0",
+    "typescript-eslint": "^8.76.0",
     "vercel": "^69.4.0"
+  },
+  "overrides": {
+    "eslint-plugin-react": {
+      "eslint": "$eslint"
+    },
+    "eslint-plugin-jsx-a11y": {
+      "eslint": "$eslint"
+    }
   }
 }

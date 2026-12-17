@@ -1,11 +1,13 @@
 import { lazy, Suspense } from "react";
-import { Routes, Route } from "react-router-dom";
+import { Route, Routes } from "react-router-dom";
 
 const LandingPage = lazy(
   () => import("./features/auth/components/LandingPage"),
 );
 const LoginPage = lazy(() => import("./features/auth/components/LoginPage"));
-const RegisterPage = lazy(() => import("./features/auth/components/RegisterPage"));
+const RegisterPage = lazy(
+  () => import("./features/auth/components/RegisterPage"),
+);
 
 export default function AppRoutes() {
   return (
