@@ -245,5 +245,5 @@ create policy bookings_select on public.bookings for select to authenticated
 create policy bookings_insert on public.bookings for insert to authenticated
   with check (user_id = (select auth.uid()) and public.is_group_member(group_id));
 create policy bookings_update on public.bookings for update to authenticated
-  using (user_id = (select auth.uid()) or public.is_group_admin(group_id))
-  with check (user_id = (select auth.uid()) or public.is_group_admin(group_id));
+  using ((user_id = (select auth.uid()) and public.is_group_member(group_id)) or public.is_group_admin(group_id))
+  with check ((user_id = (select auth.uid()) and public.is_group_member(group_id)) or public.is_group_admin(group_id));
