@@ -98,6 +98,12 @@ npx playwright test  # E2E тесты
 3. `npx vercel dev` — поднимает клиент и `/api/*` на одном порту (при первом запуске потребуется `vercel login` / `vercel link`).
 4. Проверка: `curl http://localhost:3000/api/health`.
 
+Работа с БД:
+
+- `npx supabase db reset` — применить миграции к локальной БД;
+- `npm run db:types` — перегенерировать `api/_lib/database.types.ts` после изменения миграций (файл не править руками);
+- RLS-тесты (нужны service-role ключ и остальные переменные из `.env`, см. `.env.example`): `set -a; source .env; set +a; npm run test --workspace=api`. Без ключа тесты БД пропускаются.
+
 ### Развертывание в Vercel
 
 ```bash

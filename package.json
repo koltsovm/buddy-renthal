@@ -11,6 +11,7 @@
     "dev": "npm run dev --workspace=client",
     "build": "npm run build --workspace=client",
     "test": "npm run test --workspace=client -- --run && npm run test --workspace=api",
+    "db:types": "supabase gen types typescript --local > api/_lib/database.types.ts",
     "test:e2e": "npm run test:e2e --workspace=client",
     "lint": "eslint .",
     "typecheck": "npm run typecheck --workspace=client && npm run typecheck --workspace=api",

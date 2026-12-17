@@ -6,6 +6,7 @@ import {
 import { describe, expect, it, vi } from "vitest";
 
 import { getAccessToken, requireUser } from "./auth.js";
+import type { Database } from "./database.types.js";
 import { ApiError } from "./errors.js";
 
 const withAuth = (value?: string) =>
@@ -17,7 +18,7 @@ const withAuth = (value?: string) =>
 const fakeClient = (result: unknown) =>
   ({
     auth: { getUser: vi.fn().mockResolvedValue(result) },
-  }) as unknown as SupabaseClient;
+  }) as unknown as SupabaseClient<Database>;
 
 describe("getAccessToken", () => {
   it.each([
