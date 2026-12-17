@@ -48,7 +48,8 @@ npm run build
 ### Проверка кода
 
 ```bash
-npm run lint
+npm run lint          # ESLint (client и api, один конфиг eslint.config.mjs)
+npm run format:check  # Prettier; исправить: npm run format
 npm run typecheck
 ```
 
