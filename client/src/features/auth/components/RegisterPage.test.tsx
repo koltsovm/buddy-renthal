@@ -9,7 +9,7 @@ import RegisterPage from "./RegisterPage";
 const mockMutate = vi.fn();
 
 vi.mock("@/hooks/useAuth", () => ({
-  useRegister: () => ({ mutate: mockMutate, isPending: false }),
+  useRegister: () => ({ mutate: mockMutate, isLoading: false }),
 }));
 
 const createWrapper = () => {

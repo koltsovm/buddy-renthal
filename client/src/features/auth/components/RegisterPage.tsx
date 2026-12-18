@@ -6,7 +6,11 @@ import { Button } from "@/components/ui/button";
 import { useRegister } from "@/hooks/useAuth";
 import { type RegisterRequest } from "@/lib/authApi";
 
-const nameSchema = z.string().min(2, "Имя должно содержать минимум 2 символа");
+const nameSchema = z
+  .string()
+  .trim()
+  .min(2, "Имя должно содержать минимум 2 символа")
+  .max(100, "Имя должно содержать не более 100 символов");
 const emailSchema = z.string().email("Введите корректный email");
 const passwordSchema = z
   .string()
@@ -40,7 +44,6 @@ export default function RegisterPage() {
     confirmPassword: "",
   });
   const [errors, setErrors] = React.useState<Record<string, string>>({});
-  const [serverError, setServerError] = React.useState<string | null>(null);
   const validateField = (name: keyof RegisterFormData, value: string) => {
     const fieldSchemas: Record<keyof RegisterFormData, z.ZodTypeAny> = {
       name: nameSchema,
@@ -83,14 +86,13 @@ export default function RegisterPage() {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setServerError(null);
 
     if (!validateForm()) {
       return;
     }
 
     const registerData: RegisterRequest = {
-      name: formData.name,
+      name: formData.name.trim(),
       email: formData.email,
       password: formData.password,
     };
@@ -108,12 +110,6 @@ export default function RegisterPage() {
           <h1 className="text-2xl font-bold text-gray-900">Регистрация</h1>
           <p className="mt-2 text-gray-600">Создайте свой аккаунт</p>
         </div>
-
-        {serverError && (
-          <div className="rounded-md bg-red-50 p-3 text-sm text-red-700">
-            {serverError}
-          </div>
-        )}
 
         <form className="space-y-4" onSubmit={handleSubmit}>
           <div>
@@ -215,12 +211,12 @@ export default function RegisterPage() {
 
           <button
             type="submit"
-            disabled={registerMutation.isPending}
+            disabled={registerMutation.isLoading}
             className={`flex w-full justify-center rounded-md border border-transparent bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${
-              registerMutation.isPending ? "cursor-not-allowed opacity-70" : ""
+              registerMutation.isLoading ? "cursor-not-allowed opacity-70" : ""
             }`}
           >
-            {registerMutation.isPending
+            {registerMutation.isLoading
               ? "Регистрация..."
               : "Зарегистрироваться"}
           </button>
