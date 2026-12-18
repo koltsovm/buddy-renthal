@@ -5,6 +5,7 @@ import {
   type User,
 } from "@supabase/supabase-js";
 
+import type { Database } from "./database.types.js";
 import { ApiError } from "./errors.js";
 import { createUserClient } from "./supabase.js";
 
@@ -19,8 +20,8 @@ export function getAccessToken(req: Request): string | null {
 
 export async function requireUser(
   req: Request,
-  makeClient: (token: string) => SupabaseClient = createUserClient,
-): Promise<{ user: User; db: SupabaseClient }> {
+  makeClient: (token: string) => SupabaseClient<Database> = createUserClient,
+): Promise<{ user: User; db: SupabaseClient<Database> }> {
   const token = getAccessToken(req);
   if (!token) throw new ApiError(401, "Unauthorized");
 

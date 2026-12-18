@@ -14,6 +14,7 @@ export default defineConfig(
     "**/coverage/",
     "test-results/",
     "playwright-report/",
+    "api/_lib/database.types.ts",
   ]),
   js.configs.recommended,
   tseslint.configs.recommended,

@@ -2,3 +2,4 @@ package-lock.json
 supabase/config.jsonc
 *.md
 playwright-report/
+api/_lib/database.types.ts

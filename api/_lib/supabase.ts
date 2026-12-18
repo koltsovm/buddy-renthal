@@ -1,5 +1,6 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
+import type { Database } from "./database.types.js";
 import { getEnv } from "./env.js";
 
 const AUTH_OPTIONS = {
@@ -23,17 +24,19 @@ export function fetchWithTimeout(
   return fetch(input, { ...init, signal });
 }
 
-export function createAnonClient(): SupabaseClient {
+export function createAnonClient(): SupabaseClient<Database> {
   const { SUPABASE_URL, SUPABASE_ANON_KEY } = getEnv();
-  return createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+  return createClient<Database>(SUPABASE_URL, SUPABASE_ANON_KEY, {
     auth: AUTH_OPTIONS,
     global: { fetch: fetchWithTimeout },
   });
 }
 
-export function createUserClient(accessToken: string): SupabaseClient {
+export function createUserClient(
+  accessToken: string,
+): SupabaseClient<Database> {
   const { SUPABASE_URL, SUPABASE_ANON_KEY } = getEnv();
-  return createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+  return createClient<Database>(SUPABASE_URL, SUPABASE_ANON_KEY, {
     auth: AUTH_OPTIONS,
     global: {
       fetch: fetchWithTimeout,
