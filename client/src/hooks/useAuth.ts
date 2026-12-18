@@ -62,6 +62,7 @@ function useSessionMutation<T>(
       navigate(destination, { replace: true });
     },
     onError: (error) => {
+      void queryClient.invalidateQueries({ queryKey: sessionKey });
       toast.error(
         error instanceof AuthApiError ? error.message : fallbackError,
       );

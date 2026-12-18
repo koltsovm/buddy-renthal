@@ -48,7 +48,7 @@ export default function AppRoutes() {
           path="/profile"
           element={
             <ProtectedRoute session={session}>
-              <ProfilePage />
+              {(sessionNotice) => <ProfilePage sessionNotice={sessionNotice} />}
             </ProtectedRoute>
           }
         />

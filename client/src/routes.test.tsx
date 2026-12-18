@@ -1,4 +1,8 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import {
+  focusManager,
+  QueryClient,
+  QueryClientProvider,
+} from "@tanstack/react-query";
 import {
   act,
   cleanup,
@@ -45,6 +49,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  focusManager.setFocused(undefined);
   vi.unstubAllGlobals();
 });
 
@@ -97,6 +102,65 @@ describe("auth routes", () => {
     await screen.findByRole("heading", { name: "Личный кабинет" });
   });
 
+  it("hides private fields during focus revalidation and clears them after a rejected retry", async () => {
+    let finishRevalidation!: (response: Response) => void;
+    let finishRetry!: (response: Response) => void;
+    fetchMock
+      .mockResolvedValueOnce(sessionResponse())
+      .mockReturnValueOnce(
+        new Promise<Response>((resolve) => {
+          finishRevalidation = resolve;
+        }),
+      )
+      .mockReturnValueOnce(
+        new Promise<Response>((resolve) => {
+          finishRetry = resolve;
+        }),
+      );
+
+    const client = renderRoutes("/profile");
+    await screen.findByText(user.email);
+    expect(screen.getByText(user.name)).toBeTruthy();
+    client.setQueryDefaults(privateQueryKey, { cacheTime: Infinity });
+    client.setQueryData(privateQueryKey, { private: true });
+
+    act(() => {
+      focusManager.setFocused(false);
+      focusManager.setFocused(true);
+    });
+    await screen.findByRole("status");
+    expect(screen.queryByText(user.email)).toBeNull();
+    expect(screen.queryByText(user.name)).toBeNull();
+
+    await act(async () =>
+      finishRevalidation(
+        Response.json({ data: null, error: "Unavailable" }, { status: 503 }),
+      ),
+    );
+    await screen.findByRole("alert");
+    expect(screen.queryByText(user.email)).toBeNull();
+    expect(screen.queryByText(user.name)).toBeNull();
+    expect(
+      screen.getByRole<HTMLButtonElement>("button", { name: "Выйти" }).disabled,
+    ).toBe(false);
+    expect(useAuthStore.getState().user).toEqual(user);
+    expect(client.getQueryData(privateQueryKey)).toEqual({ private: true });
+
+    fireEvent.click(screen.getByRole("button", { name: "Повторить попытку" }));
+    await screen.findByRole("status");
+    expect(screen.queryByText(user.email)).toBeNull();
+    expect(screen.queryByText(user.name)).toBeNull();
+
+    await act(async () =>
+      finishRetry(
+        Response.json({ data: null, error: "Unauthorized" }, { status: 401 }),
+      ),
+    );
+    await screen.findByRole("heading", { name: "Вход" });
+    expect(useAuthStore.getState().user).toBeNull();
+    expect(client.getQueryData(privateQueryKey)).toBeUndefined();
+  });
+
   it("does not restore a previous session after logout starts", async () => {
     let finishSession!: (response: Response) => void;
     fetchMock
@@ -129,5 +193,55 @@ describe("auth routes", () => {
       "/api/auth/session",
       "/api/auth/logout",
     ]);
+  });
+  it("rechecks the session after a failed logout cancels an earlier check", async () => {
+    let finishSession!: (response: Response) => void;
+    let finishLogout!: (response: Response) => void;
+    let finishNewCheck!: (response: Response) => void;
+    fetchMock
+      .mockResolvedValueOnce(sessionResponse())
+      .mockReturnValueOnce(
+        new Promise<Response>((resolve) => {
+          finishSession = resolve;
+        }),
+      )
+      .mockReturnValueOnce(
+        new Promise<Response>((resolve) => {
+          finishLogout = resolve;
+        }),
+      )
+      .mockReturnValueOnce(
+        new Promise<Response>((resolve) => {
+          finishNewCheck = resolve;
+        }),
+      );
+
+    const client = renderRoutes("/profile");
+    await screen.findByText(user.email);
+    act(() => {
+      void client.refetchQueries({ queryKey: sessionKey });
+    });
+    await screen.findByRole("status");
+
+    fireEvent.click(screen.getByRole("button", { name: "Выйти" }));
+    await screen.findByRole("button", { name: "Выходим…" });
+    expect(screen.queryByText(user.email)).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: "Повторить попытку" }),
+    ).toBeNull();
+
+    await act(async () => finishSession(sessionResponse()));
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(3));
+    await act(async () =>
+      finishLogout(
+        Response.json({ data: null, error: "Unavailable" }, { status: 503 }),
+      ),
+    );
+
+    await screen.findByRole("status");
+    expect(screen.queryByText(user.email)).toBeNull();
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(4));
+    await act(async () => finishNewCheck(sessionResponse()));
+    await screen.findByText(user.email);
   });
 });

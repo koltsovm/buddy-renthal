@@ -23,28 +23,36 @@ export class AuthApiError extends Error {
   }
 }
 
+const requestTimeoutMs = 20_000;
 let previousRequest: Promise<unknown> = Promise.resolve();
 
 function post<T>(action: string, body: object): Promise<T> {
   const request = async () => {
-    const response = await fetch(`/api/auth/${action}`, {
-      method: "POST",
-      credentials: "same-origin",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    });
-    if (action === "session" && response.status === 401) {
-      throw new AuthApiError(401, "Войдите в аккаунт");
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), requestTimeoutMs);
+    try {
+      const response = await fetch(`/api/auth/${action}`, {
+        method: "POST",
+        credentials: "same-origin",
+        signal: controller.signal,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      if (action === "session" && response.status === 401) {
+        throw new AuthApiError(401, "Войдите в аккаунт");
+      }
+      const result: { data: T | null; error: string | null } =
+        await response.json();
+      if (!response.ok || result.data === null) {
+        throw new AuthApiError(
+          response.status,
+          result.error ?? "Сервис входа временно недоступен",
+        );
+      }
+      return result.data;
+    } finally {
+      clearTimeout(timeout);
     }
-    const result: { data: T | null; error: string | null } =
-      await response.json();
-    if (!response.ok || result.data === null) {
-      throw new AuthApiError(
-        response.status,
-        result.error ?? "Сервис входа временно недоступен",
-      );
-    }
-    return result.data;
   };
 
   // Let any response finish updating cookies before sending the next request.
