@@ -30,6 +30,14 @@ describe("getAccessToken", () => {
   ])("%s -> %s", (header, expected) => {
     expect(getAccessToken(withAuth(header))).toBe(expected);
   });
+
+  it("supports the access cookie while respecting the explicit Bearer header", () => {
+    const request = withAuth();
+    request.headers.set("Cookie", "other=x; buddy_access_token=cookie-token");
+    expect(getAccessToken(request)).toBe("cookie-token");
+    request.headers.set("Authorization", "Bearer explicit-token");
+    expect(getAccessToken(request)).toBe("explicit-token");
+  });
 });
 
 describe("requireUser", () => {

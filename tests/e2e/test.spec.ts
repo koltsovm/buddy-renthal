@@ -1,110 +1,104 @@
+import { randomUUID } from "node:crypto";
+
 import { expect, test } from "@playwright/test";
 
-test("should have title", async ({ page }) => {
+const password = "SecurePass123456!";
+const name = "Иван Иванов";
+
+// Обычный запуск работает с Vite, без ключей и писем.
+// С локальным API можно пройти тот же сценарий без перехвата запросов.
+const live = process.env.AUTH_E2E_LOCAL === "1";
+
+test.beforeEach(async ({ page }) => {
+  if (live) return;
+
+  let currentUser: { id: string; email: string; name: string } | null = null;
+  let registeredEmail = "";
+  await page.route("**/api/auth/*", async (route) => {
+    const request = route.request();
+    expect(request.method()).toBe("POST");
+    const action = new URL(request.url()).pathname.split("/").pop();
+    const body = request.postDataJSON();
+    if (action === "register") {
+      expect(body).toEqual({ name, email: expect.any(String), password });
+      registeredEmail = body.email;
+      currentUser = { id: "test-user", email: registeredEmail, name };
+    } else if (action === "login") {
+      if (body.email === registeredEmail && body.password === password) {
+        currentUser = { id: "test-user", email: registeredEmail, name };
+      }
+    } else if (action === "logout") {
+      currentUser = null;
+      return route.fulfill({ json: { data: { success: true }, error: null } });
+    } else {
+      expect(action).toBe("session");
+    }
+    return currentUser
+      ? route.fulfill({ json: { data: { user: currentUser }, error: null } })
+      : route.fulfill({
+          status: 401,
+          json: { data: null, error: "Войдите снова" },
+        });
+  });
+});
+
+test("лендинг доступен гостям, личный кабинет требует входа", async ({
+  page,
+}) => {
   await page.goto("/");
   await expect(page).toHaveTitle(/Братский прокат/);
+  await page
+    .getByRole("navigation")
+    .getByRole("button", { name: "Войти", exact: true })
+    .click();
+  await expect(page).toHaveURL(/\/login$/);
+  await page.goto("/profile");
+  await expect(page).toHaveURL(/\/login$/);
+  await expect(page.getByRole("heading", { name: "Вход" })).toBeVisible();
 });
 
-test("should have login form", async ({ page }) => {
-  await page.goto("/");
-  await expect(page.getByRole("button", { name: "Войти" })).toBeVisible();
+test("регистрация, восстановление сессии, выход и повторный вход", async ({
+  page,
+  context,
+}) => {
+  const email = `auth-${randomUUID()}@example.com`;
+  await page.goto("/register");
+  await page.getByLabel("Имя пользователя").fill(name);
+  await page.getByLabel("Email", { exact: true }).fill(email);
+  await page.getByLabel("Пароль", { exact: true }).fill(password);
+  await page.getByLabel("Подтверждение пароля").fill(password);
+  await page.getByRole("button", { name: "Зарегистрироваться" }).click();
+  await expect(page).toHaveURL(/\/profile$/);
+  await expect(page.getByText(name, { exact: true })).toBeVisible();
+  await expect(page.getByText(email, { exact: true })).toBeVisible();
+
+  if (live) {
+    const cookies = await context.cookies(
+      new URL("/api/auth/session", page.url()).href,
+    );
+    expect(
+      cookies.filter((c) => c.name.startsWith("buddy_")).map((c) => c.httpOnly),
+    ).toEqual([true, true]);
+    // Имитируем истечение access token, оставляем только refresh.
+    await context.clearCookies({ name: "buddy_access_token" });
+  }
+  await page.reload();
+  await expect(page.getByText(email, { exact: true })).toBeVisible();
+  await page.goto("/login");
+  await expect(page).toHaveURL(/\/profile$/);
+  await page.getByRole("button", { name: "Выйти", exact: true }).click();
+  await expect(page).toHaveURL(/\/login$/);
+  await page.goto("/profile");
+  await expect(page).toHaveURL(/\/login$/);
+
+  await page.getByLabel("Email", { exact: true }).fill(email);
+  await page.getByLabel("Пароль", { exact: true }).fill("incorrect-password!");
+  const failed = page.waitForResponse("**/api/auth/login");
+  await page.getByRole("button", { name: "Войти", exact: true }).click();
+  expect((await failed).status()).toBe(401);
+  await expect(page).toHaveURL(/\/login$/);
+  await page.getByLabel("Пароль", { exact: true }).fill(password);
+  await page.getByRole("button", { name: "Войти", exact: true }).click();
+  await expect(page).toHaveURL(/\/profile$/);
+  await expect(page.getByText(email, { exact: true })).toBeVisible();
 });
-
-test("should redirect to groups when authenticated", async ({ page }) => {
-  await page.goto("/");
-
-  await page.getByRole("button", { name: "Войти" }).click();
-
-  await page.getByPlaceholder("Email").fill("test@example.com");
-  await page.getByPlaceholder("Password").fill("password123");
-  await page.getByRole("button", { name: "Sign In" }).click();
-
-  await expect(page).toHaveURL(/groups/);
-});
-
-// Test group creation — страница GroupsPage пока не реализована
-// test('should create a new group', async ({ page }) => {
-//   await page.goto('/');
-//
-//   await page.getByRole('button', { name: 'Войти' }).click();
-//
-//   await page.getByPlaceholder('Email').fill('test@example.com');
-//   await page.getByPlaceholder('Password').fill('password123');
-//
-//   await page.getByRole('button', { name: 'Sign In' }).click();
-//   await page.getByRole('button', { name: 'Create Group' }).click();
-//
-//   await page.getByPlaceholder('Group Name').fill('Test Group');
-//   await page.getByPlaceholder('Description').fill('Test Description');
-//
-//   await page.getByRole('button', { name: 'Create' }).click();
-//
-//   await expect(page.getByText('Test Group')).toBeVisible();
-// });
-
-// Test equipment management — страница EquipmentPage пока не реализована
-// test('should add equipment to group', async ({ page }) => {
-//   await page.goto('/');
-//
-//   await page.getByRole('button', { name: 'Войти' }).click();
-//
-//   await page.getByPlaceholder('Email').fill('test@example.com');
-//   await page.getByPlaceholder('Password').fill('password123');
-//
-//   await page.getByRole('button', { name: 'Sign In' }).click();
-//   await page.getByRole('link', { name: 'Test Group' }).click();
-//
-//   await page.getByRole('button', { name: 'Add Equipment' }).click();
-//
-//   await page.getByPlaceholder('Equipment Name').fill('Test Equipment');
-//   await page.getByPlaceholder('Type').fill('Motorcycle');
-//
-//   await page.getByRole('button', { name: 'Save' }).click();
-//
-//   await expect(page.getByText('Test Equipment')).toBeVisible();
-// });
-
-// Test booking functionality — страница BookingsPage пока не реализована
-// test('should create a booking', async ({ page }) => {
-//   await page.goto('/');
-//
-//   await page.getByRole('button', { name: 'Войти' }).click();
-//
-//   await page.getByPlaceholder('Email').fill('test@example.com');
-//   await page.getByPlaceholder('Password').fill('password123');
-//
-//   await page.getByRole('button', { name: 'Sign In' }).click();
-//   await page.getByRole('link', { name: 'Test Group' }).click();
-//
-//   await page.getByRole('button', { name: 'Schedule Booking' }).click();
-//
-//   await page.getByPlaceholder('Start Date').fill('2024-01-15');
-//   await page.getByPlaceholder('End Date').fill('2024-01-20');
-//
-//   await page.getByRole('button', { name: 'Create Booking' }).click();
-//
-//   await expect(page.getByText('2024-01-15')).toBeVisible();
-// });
-
-// Test expense tracking — страница ExpensesPage пока не реализована
-// test('should add an expense', async ({ page }) => {
-//   await page.goto('/');
-//
-//   await page.getByRole('button', { name: 'Войти' }).click();
-//
-//   await page.getByPlaceholder('Email').fill('test@example.com');
-//   await page.getByPlaceholder('Password').fill('password123');
-//
-//   await page.getByRole('button', { name: 'Sign In' }).click();
-//   await page.getByRole('link', { name: 'Test Group' }).click();
-//
-//   await page.getByRole('button', { name: 'Add Expense' }).click();
-//
-//   await page.getByPlaceholder('Description').fill('Test Expense');
-//   await page.getByPlaceholder('Amount').fill('100.00');
-//   await page.getByPlaceholder('Date').fill('2024-01-15');
-//
-//   await page.getByRole('button', { name: 'Save' }).click();
-//
-//   await expect(page.getByText('Test Expense')).toBeVisible();
-// });

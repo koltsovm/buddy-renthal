@@ -58,7 +58,11 @@ const steps = [
   },
 ];
 
-export default function LandingPage() {
+export default function LandingPage({
+  authenticated,
+}: {
+  authenticated: boolean;
+}) {
   const navigate = useNavigate();
 
   return (
@@ -74,14 +78,28 @@ export default function LandingPage() {
             </span>
           </div>
           <div className="flex items-center gap-4">
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={() => navigate("/login")}
-            >
-              Войти
-            </Button>
-            <Button size="sm">Создать группу</Button>
+            {authenticated ? (
+              <Button size="sm" onClick={() => navigate("/profile")}>
+                Личный кабинет
+              </Button>
+            ) : (
+              <>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => navigate("/login")}
+                >
+                  Войти
+                </Button>
+                <Button
+                  size="sm"
+                  className="hidden sm:inline-flex"
+                  onClick={() => navigate("/register")}
+                >
+                  Зарегистрироваться
+                </Button>
+              </>
+            )}
           </div>
         </div>
       </nav>
@@ -102,21 +120,33 @@ export default function LandingPage() {
                   собственников.
                 </p>
                 <div className="flex flex-col gap-4 pt-4 sm:flex-row">
-                  <Button
-                    size="lg"
-                    className="w-full sm:w-auto"
-                    onClick={() => navigate("/login")}
-                  >
-                    Войти
-                  </Button>
-                  <Button
-                    size="lg"
-                    variant="outline"
-                    className="w-full sm:w-auto"
-                    onClick={() => navigate("/register")}
-                  >
-                    Регистрация
-                  </Button>
+                  {authenticated ? (
+                    <Button
+                      size="lg"
+                      className="w-full sm:w-auto"
+                      onClick={() => navigate("/profile")}
+                    >
+                      Личный кабинет
+                    </Button>
+                  ) : (
+                    <>
+                      <Button
+                        size="lg"
+                        className="w-full sm:w-auto"
+                        onClick={() => navigate("/login")}
+                      >
+                        Войти
+                      </Button>
+                      <Button
+                        size="lg"
+                        variant="outline"
+                        className="w-full sm:w-auto"
+                        onClick={() => navigate("/register")}
+                      >
+                        Зарегистрироваться
+                      </Button>
+                    </>
+                  )}
                 </div>
               </div>
 

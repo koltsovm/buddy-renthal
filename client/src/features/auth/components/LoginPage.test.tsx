@@ -9,7 +9,7 @@ import LoginPage from "./LoginPage";
 const mockMutate = vi.fn();
 
 vi.mock("@/hooks/useAuth", () => ({
-  useLogin: () => ({ mutate: mockMutate, isPending: false }),
+  useLogin: () => ({ mutate: mockMutate, isLoading: false }),
 }));
 
 const createWrapper = () => {
@@ -34,7 +34,7 @@ describe("LoginPage", () => {
 
     expect(screen.getByRole("heading", { name: /Вход/i })).toBeTruthy();
     expect(screen.getByPlaceholderText(/Email/i)).toBeTruthy();
-    expect(screen.getByPlaceholderText(/Password/i)).toBeTruthy();
+    expect(screen.getByLabelText(/Пароль/i)).toBeTruthy();
   });
 
   it("should render 'Вернуться на главную' button", () => {
