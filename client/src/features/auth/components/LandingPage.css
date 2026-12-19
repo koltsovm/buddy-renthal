@@ -1,0 +1,417 @@
+.rental-landing {
+  color: #eeeae0;
+  background: #171b19;
+  font-family: Arial, sans-serif;
+}
+.rental-landing * {
+  box-sizing: border-box;
+}
+.rental-landing :is(a, button):focus-visible {
+  outline: 3px solid #e8ad57;
+  outline-offset: 5px;
+}
+.rl-header {
+  background: linear-gradient(180deg, #121b1bdd, transparent);
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24px 6%;
+  color: white;
+}
+.rl-brand,
+.rl-header nav,
+.rl-primary,
+.rl-scroll,
+.rl-preview-top,
+.rl-preview-detail {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.rl-brand {
+  font-size: clamp(16px, 2vw, 24px);
+  font-weight: 700;
+  letter-spacing: -0.05em;
+}
+.rl-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  background: #e9ad59;
+  color: #191b16;
+  border-radius: 8px;
+  font-weight: 900;
+}
+.rl-header nav {
+  gap: 20px;
+  font-size: 14px;
+}
+.rl-nav-cta {
+  border: 1px solid #ffffff80;
+  border-radius: 30px;
+  padding: 10px 16px;
+}
+.rl-hero {
+  position: relative;
+  min-height: min(900px, 100svh);
+  display: flex;
+  align-items: center;
+  padding: 110px 6% 100px;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(13, 20, 19, 0.93) 0%,
+      rgba(13, 20, 19, 0.68) 34%,
+      rgba(13, 20, 19, 0.12) 72%
+    ),
+    url("/images/enduro.webp") center center / cover;
+}
+.rl-hero-content {
+  max-width: 650px;
+}
+.rl-kicker {
+  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.19em;
+  color: #e9ad59;
+}
+.rl-hero h1 {
+  font-size: clamp(58px, 9vw, 140px);
+  line-height: 0.92;
+  letter-spacing: -0.075em;
+  font-weight: 800;
+  margin: 24px 0;
+}
+.rl-hero h1 em {
+  font-style: normal;
+  color: #e9ad59;
+}
+.rl-intro {
+  max-width: 470px;
+  font-size: clamp(17px, 2vw, 23px);
+  line-height: 1.45;
+  color: #eeeae0;
+  margin-bottom: 30px;
+}
+.rl-primary {
+  display: inline-flex;
+  background: #e9ad59;
+  color: #191b16;
+  font-weight: 700;
+  border-radius: 40px;
+  padding: 16px 24px;
+}
+.rl-primary:hover,
+.rl-nav-cta:hover {
+  filter: brightness(1.13);
+}
+.rl-scroll {
+  position: absolute;
+  bottom: 28px;
+  left: 6%;
+  font-size: 13px;
+  font-weight: 600;
+}
+.rl-scroll span {
+  display: grid;
+  place-items: center;
+  border: 1px solid #ffffff80;
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+}
+.rl-story {
+  height: 400vh;
+  background: #e9e5db;
+  color: #242923;
+}
+.rl-story-inner {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 8%;
+  padding: 6%;
+  overflow: hidden;
+}
+.rl-story-copy h2,
+.rl-end h2 {
+  font-size: clamp(40px, 6vw, 90px);
+  line-height: 1;
+  letter-spacing: -0.065em;
+  font-weight: 800;
+  margin: 22px 0;
+}
+.rl-story-copy > p:not(.rl-kicker) {
+  font-size: clamp(18px, 2vw, 25px);
+  line-height: 1.45;
+  max-width: 500px;
+}
+.rl-story .rl-kicker {
+  color: #79511e;
+}
+.rl-progress {
+  display: flex;
+  gap: 12px;
+  margin-top: 28px;
+}
+.rl-progress button {
+  border-bottom: 3px solid #b9b6ac;
+  padding: 8px 14px;
+}
+.rl-progress button[aria-current] {
+  border-color: #79511e;
+  font-weight: 700;
+}
+.rl-preview {
+  background: #252d27;
+  color: #eeeae0;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 20px 50px #24292330;
+}
+.rl-preview-top {
+  padding: 18px;
+  border-bottom: 1px solid #ffffff30;
+  font-weight: 700;
+}
+.rl-preview-body {
+  padding: clamp(24px, 5vw, 70px);
+  min-height: 260px;
+}
+.rl-preview-body > svg {
+  color: #e9ad59;
+}
+.rl-preview-body h3 {
+  font-size: clamp(24px, 3vw, 44px);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  margin: 18px 0;
+}
+.rl-preview-detail {
+  background: #ffffff12;
+  border: 1px solid #ffffff25;
+  padding: 14px;
+  border-radius: 9px;
+}
+.rl-end {
+  padding: 100px 6%;
+  background: #303a30;
+}
+.rl-end h2 {
+  margin-bottom: 32px;
+}
+.rl-footer {
+  padding: 26px 6%;
+  color: #b9b9ae;
+  font-size: 14px;
+}
+@media (max-width: 700px) {
+  .rl-header {
+    padding: 16px 4%;
+  }
+  .rl-header nav {
+    gap: 10px;
+  }
+  .rl-brand {
+    gap: 7px;
+  }
+  .rl-mark {
+    width: 30px;
+    height: 30px;
+  }
+  .rl-nav-cta {
+    padding: 8px;
+  }
+  .rl-hero {
+    min-height: 100svh;
+    align-items: flex-end;
+    padding: 140px 6% 100px;
+    background-image:
+      linear-gradient(0deg, #101614 0%, #101614a8 42%, #10161420 85%),
+      url("/images/enduro.webp");
+    background-position: 94% center;
+  }
+  .rl-story-inner {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto;
+    align-content: center;
+    gap: 22px;
+  }
+  .rl-story-copy h2 {
+    font-size: clamp(35px, 8vw, 55px);
+    margin: 12px 0;
+  }
+  .rl-preview-body {
+    min-height: 0;
+    padding: 20px;
+  }
+  .rl-preview-body > svg {
+    width: 25px;
+    height: 25px;
+  }
+  .rl-preview-body h3 {
+    margin: 8px 0;
+  }
+  .rl-progress {
+    margin-top: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rl-story {
+    height: auto;
+  }
+  .rl-story-inner {
+    position: static;
+    height: auto;
+    min-height: 70vh;
+    overflow: visible;
+  }
+}
+.rl-reduced-stages {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rl-story-inner {
+    display: none;
+  }
+  .rl-reduced-stages {
+    display: grid;
+    gap: 24px;
+    padding: 48px 6%;
+  }
+  .rl-reduced-stages h3 {
+    font-size: 24px;
+    font-weight: 700;
+  }
+}
+.rl-nav-cta {
+  padding: 6px 12px;
+  font-size: 13px;
+}
+.rl-progress {
+  position: relative;
+  padding-top: 12px;
+}
+.rl-progress-track {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: #b9b6ac;
+}
+.rl-progress-track div {
+  background: #79511e;
+  height: 100%;
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.rl-scenes {
+  display: grid;
+  min-width: 0;
+}
+.rl-scene {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity 0.35s ease,
+    transform 0.35s ease;
+  pointer-events: none;
+}
+.rl-scene.is-active {
+  opacity: 1;
+  transform: translateY(0);
+}
+.rl-preview {
+  color: #242923;
+  background: #fffdf6;
+  border: 1px solid #c9c5b9;
+}
+.rl-preview-top {
+  border-bottom: 1px solid #ded9cc;
+}
+.rl-preview-top small {
+  margin-left: auto;
+  color: #79511e;
+  font-weight: 400;
+}
+.rl-preview-body {
+  padding: clamp(18px, 3vw, 42px);
+  min-height: 260px;
+}
+.rl-preview-body h3 {
+  margin: 0 0 6px;
+  font-size: clamp(24px, 2.5vw, 38px);
+}
+.rl-ui-muted {
+  color: #64665c;
+  font-size: 14px;
+  margin-bottom: 16px;
+}
+.rl-ui-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  border-top: 1px solid #ded9cc;
+  padding: 12px 0;
+  font-size: 14px;
+}
+.rl-ui-row b {
+  color: #79511e;
+}
+.rl-week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  border: 1px solid #ded9cc;
+}
+.rl-week > div {
+  min-height: 100px;
+  border-right: 1px solid #ded9cc;
+  padding: 5px 2px;
+  text-align: center;
+  font-size: 11px;
+}
+.rl-week span,
+.rl-week strong,
+.rl-week b {
+  display: block;
+}
+.rl-week b {
+  margin-top: 8px;
+  background: #e9ad59;
+  border-radius: 4px;
+  overflow-wrap: anywhere;
+  font-size: 10px;
+}
+.rl-reduced-stages .rl-preview {
+  margin-top: 16px;
+}
+@media (max-width: 700px),
+  (max-height: 650px),
+  (prefers-reduced-motion: reduce) {
+  .rl-story {
+    height: auto;
+  }
+  .rl-story-inner {
+    display: none;
+  }
+  .rl-reduced-stages {
+    display: grid;
+    gap: 36px;
+    padding: 48px 6%;
+  }
+  .rl-reduced-stages h3 {
+    font-size: 24px;
+    font-weight: 700;
+  }
+}

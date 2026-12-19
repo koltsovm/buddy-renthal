@@ -1,263 +1,251 @@
-import { Clock, DollarSign, History, Map } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import "./LandingPage.css";
 
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { ArrowDown, ArrowRight } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 
-const features = [
+const stages = [
   {
-    icon: Map,
-    title: "Календарь бронирований",
-    description:
-      "Выбирайте дату, время и единицу техники в общем календаре группы.",
+    title: "Соберите свою группу",
+    text: "Договоритесь с друзьями, добавьте технику и отправьте им ссылку-приглашение.",
   },
   {
-    icon: Clock,
-    title: "Учёт мото-часов",
-    description:
-      "Фиксируйте фактически отработанные часы за каждым участником.",
+    title: "Выберите время",
+    text: "Откройте общий календарь и забронируйте свободный слот для поездки.",
   },
   {
-    icon: DollarSign,
-    title: "Разделение расходов",
-    description:
-      "Вводите затраты на топливо, обслуживание, хранение и делите их между участниками.",
+    title: "Запишите моточасы",
+    text: "После поездки зафиксируйте фактические часы работы техники.",
   },
   {
-    icon: History,
-    title: "История использования",
-    description:
-      "Смотрите лог: кто, когда, какую технику и сколько времени использовал.",
+    title: "Записывайте расходы",
+    text: "Записывайте затраты на топливо, обслуживание и хранение в группе.",
   },
 ];
 
-const steps = [
-  {
-    number: "01",
-    title: "Создайте группу",
-    description:
-      "Зарегистрируйтесь, создайте группу собственников и пригласите участников по ссылке.",
-  },
-  {
-    number: "02",
-    title: "Добавьте технику",
-    description:
-      "Занесите мотоциклы, лодки, квадроциклы и другую технику в общий каталог группы.",
-  },
-  {
-    number: "03",
-    title: "Бронируйте и делите расходы",
-    description:
-      "Бронируйте слот в календаре, фиксируйте мото-часы и разделяйте затраты между участниками.",
-  },
-];
+function Scene({ index }: { index: number }) {
+  return (
+    <div className="rl-preview">
+      <div className="rl-preview-top">
+        <span className="rl-mark">Б</span>
+        <strong>Лесная тропа</strong>
+        <small>Пример</small>
+      </div>
+      <div className="rl-preview-body">
+        {index === 0 && (
+          <>
+            <h3>Группа собственников</h3>
+            <p className="rl-ui-muted">KTM 350 EXC-F · эндуро</p>
+            <div className="rl-ui-row">
+              <span>Алексей</span>
+              <b>Владелец</b>
+            </div>
+            <div className="rl-ui-row">
+              <span>Дмитрий</span>
+              <b>Участник</b>
+            </div>
+            <div className="rl-ui-row">
+              <span>Приглашение</span>
+              <b>Ссылка готова</b>
+            </div>
+          </>
+        )}
+        {index === 1 && (
+          <>
+            <h3>Календарь</h3>
+            <p className="rl-ui-muted">KTM 350 EXC-F · 12–18 мая</p>
+            <div className="rl-week">
+              {["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"].map((day, i) => (
+                <div key={day}>
+                  <span>{day}</span>
+                  <strong>{12 + i}</strong>
+                  {i === 5 && (
+                    <b>
+                      10:00
+                      <br />
+                      Дмитрий
+                    </b>
+                  )}
+                </div>
+              ))}
+            </div>
+          </>
+        )}
+        {index === 2 && (
+          <>
+            <h3>Журнал выездов</h3>
+            <p className="rl-ui-muted">KTM 350 EXC-F</p>
+            <div className="rl-ui-row">
+              <span>Дмитрий · 17 мая</span>
+              <b>4 моточаса</b>
+            </div>
+            <div className="rl-ui-row">
+              <span>Алексей · 10 мая</span>
+              <b>2 моточаса</b>
+            </div>
+          </>
+        )}
+        {index === 3 && (
+          <>
+            <h3>Журнал расходов</h3>
+            <p className="rl-ui-muted">KTM 350 EXC-F · 17 мая</p>
+            <div className="rl-ui-row">
+              <span>Топливо · Дмитрий</span>
+              <b>1 850 ₽</b>
+            </div>
+            <p className="rl-ui-muted">Запись сохранена</p>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
 
 export default function LandingPage({
   authenticated,
 }: {
   authenticated: boolean;
 }) {
-  const navigate = useNavigate();
-
+  const section = useRef<HTMLElement>(null);
+  const [active, setActive] = useState(0);
+  const progress = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const update = () => {
+      const element = section.current;
+      if (!element) return;
+      const rect = element.getBoundingClientRect();
+      const distance = Math.max(1, rect.height - window.innerHeight);
+      if (progress.current)
+        progress.current.style.transform = `scaleX(${Math.min(1, Math.max(0, -rect.top / distance))})`;
+      setActive(
+        Math.min(
+          stages.length - 1,
+          Math.max(0, Math.floor((-rect.top / distance) * stages.length)),
+        ),
+      );
+    };
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    update();
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, []);
+  const stage = stages[active];
+  const destination = authenticated ? "/profile" : "/register";
   return (
-    <div className="bg-background text-foreground min-h-screen">
-      <nav className="bg-background/95 border-border sticky top-0 z-50 border-b backdrop-blur">
-        <div className="container mx-auto flex h-16 items-center justify-between px-6">
-          <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-600 font-bold text-white">
-              B
-            </div>
-            <span className="text-xl font-bold tracking-tight">
-              Братский прокат
-            </span>
-          </div>
-          <div className="flex items-center gap-4">
-            {authenticated ? (
-              <Button size="sm" onClick={() => navigate("/profile")}>
-                Личный кабинет
-              </Button>
-            ) : (
-              <>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  onClick={() => navigate("/login")}
-                >
-                  Войти
-                </Button>
-                <Button
-                  size="sm"
-                  className="hidden sm:inline-flex"
-                  onClick={() => navigate("/register")}
-                >
-                  Зарегистрироваться
-                </Button>
-              </>
-            )}
-          </div>
-        </div>
-      </nav>
-
+    <div className="rental-landing">
+      <header className="rl-header">
+        <Link to="/" className="rl-brand">
+          <span className="rl-mark">Б</span> Братский прокат
+        </Link>
+        <nav aria-label="Навигация">
+          {!authenticated && (
+            <Link to="/login" className="rl-login">
+              Войти
+            </Link>
+          )}
+          <Link to={destination} className="rl-nav-cta">
+            {authenticated ? "Личный кабинет" : "Регистрация"}
+          </Link>
+        </nav>
+      </header>
       <main>
-        <section className="overflow-hidden px-6 py-24">
-          <div className="container mx-auto">
-            <div className="grid items-center gap-12 lg:grid-cols-2">
-              <div className="max-w-lg space-y-6">
-                <h1 className="text-4xl font-bold leading-tight tracking-tight lg:text-6xl">
-                  Совместное владение техникой
-                  <br />
-                  без лишних хлопот
-                </h1>
-                <p className="text-muted-foreground max-w-xl text-lg leading-relaxed">
-                  Бронируйте мотоциклы, лодки и квадроциклы в общем календаре,
-                  ведите учёт мото-часов и делите расходы внутри закрытой группы
-                  собственников.
-                </p>
-                <div className="flex flex-col gap-4 pt-4 sm:flex-row">
-                  {authenticated ? (
-                    <Button
-                      size="lg"
-                      className="w-full sm:w-auto"
-                      onClick={() => navigate("/profile")}
-                    >
-                      Личный кабинет
-                    </Button>
-                  ) : (
-                    <>
-                      <Button
-                        size="lg"
-                        className="w-full sm:w-auto"
-                        onClick={() => navigate("/login")}
-                      >
-                        Войти
-                      </Button>
-                      <Button
-                        size="lg"
-                        variant="outline"
-                        className="w-full sm:w-auto"
-                        onClick={() => navigate("/register")}
-                      >
-                        Зарегистрироваться
-                      </Button>
-                    </>
-                  )}
-                </div>
-              </div>
-
-              <div className="hidden lg:block">
-                <Card className="p-8">
-                  <CardHeader>
-                    <CardTitle className="text-left">Ваша группа</CardTitle>
-                    <CardDescription className="text-left">
-                      Управляйте техникой и бронями вместе с близкими
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent className="space-y-6">
-                    <div className="flex items-center gap-4 text-sm">
-                      <Map className="text-muted-foreground h-5 w-5" />
-                      <span>Участники группы</span>
-                    </div>
-                    <div className="flex items-center gap-4 text-sm">
-                      <div className="bg-muted text-muted-foreground flex h-5 w-5 items-center justify-center rounded-full">
-                        <span className="text-[10px]">+</span>
-                      </div>
-                      <span>Техника в каталоге</span>
-                    </div>
-                    <div className="flex items-center gap-4 text-sm">
-                      <Clock className="text-muted-foreground h-5 w-5" />
-                      <span>Активные бронирования</span>
-                    </div>
-                  </CardContent>
-                </Card>
-              </div>
-            </div>
+        <section className="rl-hero">
+          <div className="rl-hero-content">
+            <p className="rl-kicker">Для владельцев техники</p>
+            <h1>
+              Техника ждёт.
+              <br />
+              <em>Поехали.</em>
+            </h1>
+            <p className="rl-intro">
+              Эндуро, квадроцикл, снегоход или лодка простаивают? Договоритесь с
+              друзьями и пользуйтесь техникой вместе.
+            </p>
           </div>
+          <a className="rl-scroll" href="#how-it-works">
+            <span>
+              <ArrowDown size={18} />
+            </span>{" "}
+            Как это работает
+          </a>
         </section>
-
-        <section className="border-border border-y px-6 py-24">
-          <div className="container mx-auto">
-            <div className="mb-16 text-center">
-              <h2 className="text-2xl font-semibold tracking-tight">
-                Возможности
-              </h2>
-              <p className="text-muted-foreground mt-4">
-                всё необходимое для совместного использования техники
-              </p>
+        <section
+          id="how-it-works"
+          ref={section}
+          className="rl-story"
+          aria-label="Как это работает"
+        >
+          <div className="rl-story-inner">
+            <div className="rl-story-copy">
+              <p className="rl-kicker">Как это работает</p>
+              <h2>{stage.title}</h2>
+              <p>{stage.text}</p>
+              <div className="rl-progress" aria-label="Этапы">
+                <div className="rl-progress-track" aria-hidden="true">
+                  <div ref={progress} />
+                </div>
+                {stages.map((item, index) => (
+                  <button
+                    type="button"
+                    key={item.title}
+                    onClick={() => {
+                      const el = section.current;
+                      if (el)
+                        window.scrollTo({
+                          top:
+                            window.scrollY +
+                            el.getBoundingClientRect().top +
+                            ((el.offsetHeight - window.innerHeight) *
+                              (index + 0.1)) /
+                              stages.length,
+                          behavior: "auto",
+                        });
+                    }}
+                    aria-label={item.title}
+                    aria-current={index === active ? "step" : undefined}
+                  >
+                    0{index + 1}
+                  </button>
+                ))}
+              </div>
             </div>
-
-            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-              {features.map((feature) => (
-                <Card key={feature.title}>
-                  <CardHeader>
-                    <div className="bg-muted text-muted-foreground mb-4 flex h-10 w-10 items-center justify-center rounded-lg">
-                      <feature.icon className="h-5 w-5" />
-                    </div>
-                    <CardTitle>{feature.title}</CardTitle>
-                    <CardDescription>{feature.description}</CardDescription>
-                  </CardHeader>
-                </Card>
+            <div className="rl-scenes">
+              {stages.map((item, index) => (
+                <div
+                  key={item.title}
+                  className={
+                    index === active ? "rl-scene is-active" : "rl-scene"
+                  }
+                  aria-hidden={index !== active}
+                >
+                  <Scene index={index} />
+                </div>
               ))}
             </div>
           </div>
+          <ol className="rl-reduced-stages">
+            {stages.map((item, index) => (
+              <li key={item.title}>
+                <h3>{item.title}</h3>
+                <p>{item.text}</p>
+                <Scene index={index} />
+              </li>
+            ))}
+          </ol>
         </section>
-
-        <section className="px-6 py-24">
-          <div className="container mx-auto">
-            <div className="grid items-center gap-16 lg:grid-cols-2">
-              <div className="space-y-8">
-                <h2 className="text-2xl font-semibold tracking-tight">
-                  Как это работает
-                </h2>
-                <div className="space-y-6">
-                  {steps.map((step) => (
-                    <div key={step.title} className="flex gap-4">
-                      <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-blue-600 text-xs font-bold text-white">
-                        {step.number}
-                      </div>
-                      <div>
-                        <h3 className="font-semibold">{step.title}</h3>
-                        <p className="text-muted-foreground text-sm">
-                          {step.description}
-                        </p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className="hidden lg:block">
-                <Card className="overflow-hidden p-0">
-                  <div className="bg-muted flex aspect-video items-center justify-center">
-                    <div className="text-muted-foreground">
-                      Здесь будет превью интерфейса
-                    </div>
-                  </div>
-                </Card>
-              </div>
-            </div>
-          </div>
+        <section className="rl-end">
+          <p className="rl-kicker">Начните с друзей</p>
+          <h2>Пора выезжать.</h2>
+          <Link to={destination} className="rl-primary">
+            {authenticated ? "Личный кабинет" : "Зарегистрироваться"}{" "}
+            <ArrowRight size={19} />
+          </Link>
         </section>
       </main>
-
-      <footer className="border-border border-t px-6 py-10">
-        <div className="container mx-auto flex flex-col items-center justify-between gap-4 md:flex-row">
-          <div className="flex items-center gap-2 text-sm">
-            <div className="flex h-6 w-6 items-center justify-center rounded bg-blue-600 text-xs font-bold text-white">
-              B
-            </div>
-            <span className="font-semibold">Братский прокат</span>
-          </div>
-          <p className="text-muted-foreground text-sm">
-            Совместное владение техникой для закрытых групп собственников
-          </p>
-        </div>
-      </footer>
+      <footer className="rl-footer">Братский прокат</footer>
     </div>
   );
 }
