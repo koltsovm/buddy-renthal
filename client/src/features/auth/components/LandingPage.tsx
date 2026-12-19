@@ -2,7 +2,9 @@ import "./LandingPage.css";
 
 import { ArrowDown, ArrowRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
+
+import RegisterDialog from "./RegisterDialog";
 
 const stages = [
   {
@@ -114,6 +116,10 @@ export default function LandingPage({
 }: {
   authenticated: boolean;
 }) {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const registrationOpen = location.pathname === "/register";
+  const closeRegistration = () => navigate("/", { replace: true });
   const section = useRef<HTMLElement>(null);
   const [active, setActive] = useState(0);
   const progress = useRef<HTMLDivElement>(null);
@@ -140,6 +146,8 @@ export default function LandingPage({
       window.removeEventListener("resize", update);
     };
   }, []);
+  if (authenticated && registrationOpen)
+    return <Navigate to="/profile" replace />;
   const stage = stages[active];
   const destination = authenticated ? "/profile" : "/register";
   return (
@@ -270,6 +278,7 @@ export default function LandingPage({
         </section>
       </main>
       <footer className="rl-footer">Братский прокат</footer>
+      {registrationOpen && <RegisterDialog onClose={closeRegistration} />}
     </div>
   );
 }

@@ -245,3 +245,29 @@ describe("auth routes", () => {
     await screen.findByText(user.email);
   });
 });
+
+describe("registration dialog", () => {
+  it("opens over the landing page and closes on cancel", async () => {
+    fetchMock.mockResolvedValue(
+      Response.json({ data: null, error: "Unauthorized" }, { status: 401 }),
+    );
+    renderRoutes("/");
+    const registration = await screen.findByRole("link", {
+      name: "Регистрация",
+    });
+    fireEvent.click(registration);
+    const dialog = await screen.findByRole("dialog", { name: "Регистрация" });
+    expect(screen.getByRole("heading", { name: /Техника ждёт/ })).toBeTruthy();
+    fireEvent(dialog, new Event("cancel", { cancelable: true }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  });
+
+  it("renders a direct registration link over the landing page", async () => {
+    fetchMock.mockResolvedValue(
+      Response.json({ data: null, error: "Unauthorized" }, { status: 401 }),
+    );
+    renderRoutes("/register");
+    await screen.findByRole("dialog", { name: "Регистрация" });
+    expect(screen.getByRole("heading", { name: /Техника ждёт/ })).toBeTruthy();
+  });
+});

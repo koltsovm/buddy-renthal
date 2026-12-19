@@ -11,6 +11,7 @@ export interface AuthUser {
   id: string;
   email: string;
   name: string;
+  avatar?: string;
 }
 
 export class AuthApiError extends Error {
@@ -41,8 +42,15 @@ function post<T>(action: string, body: object): Promise<T> {
       if (action === "session" && response.status === 401) {
         throw new AuthApiError(401, "Войдите в аккаунт");
       }
-      const result: { data: T | null; error: string | null } =
-        await response.json();
+      let result: { data: T | null; error: string | null };
+      try {
+        result = await response.json();
+      } catch {
+        throw new AuthApiError(
+          response.status,
+          "API входа недоступен. Проверьте запуск сервера",
+        );
+      }
       if (!response.ok || result.data === null) {
         throw new AuthApiError(
           response.status,
@@ -76,5 +84,11 @@ export const authApi = {
       throw error;
     }
   },
+  update: (data: {
+    email?: string;
+    password?: string;
+    currentPassword?: string;
+    avatar?: string;
+  }) => post<{ user: AuthUser }>("update", data),
   logout: () => post<{ success: true }>("logout", {}),
 };

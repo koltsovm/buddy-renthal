@@ -14,6 +14,7 @@ test.beforeEach(async ({ page }) => {
 
   let currentUser: { id: string; email: string; name: string } | null = null;
   let registeredEmail = "";
+  let registeredPassword = password;
   await page.route("**/api/auth/*", async (route) => {
     const request = route.request();
     expect(request.method()).toBe("POST");
@@ -24,9 +25,20 @@ test.beforeEach(async ({ page }) => {
       registeredEmail = body.email;
       currentUser = { id: "test-user", email: registeredEmail, name };
     } else if (action === "login") {
-      if (body.email === registeredEmail && body.password === password) {
+      if (
+        body.email === registeredEmail &&
+        body.password === registeredPassword
+      ) {
         currentUser = { id: "test-user", email: registeredEmail, name };
       }
+    } else if (action === "update") {
+      if (body.currentPassword !== registeredPassword) {
+        return route.fulfill({
+          status: 400,
+          json: { data: null, error: "Неверный текущий пароль" },
+        });
+      }
+      registeredPassword = body.password;
     } else if (action === "logout") {
       currentUser = null;
       return route.fulfill({ json: { data: { success: true }, error: null } });
@@ -62,11 +74,25 @@ test("регистрация, восстановление сессии, вых�
   context,
 }) => {
   const email = `auth-${randomUUID()}@example.com`;
-  await page.goto("/register");
+  await page.goto("/");
+  await page.getByRole("link", { name: "Регистрация", exact: true }).click();
+  await expect(page.getByRole("dialog", { name: "Регистрация" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: /Техника ждёт/ }),
+  ).toBeVisible();
   await page.getByLabel("Имя пользователя").fill(name);
   await page.getByLabel("Email", { exact: true }).fill(email);
   await page.getByLabel("Пароль", { exact: true }).fill(password);
+  await page.getByLabel("Подтверждение пароля").fill("different");
+  await expect(page.getByRole("alert")).toHaveText(
+    "введенные пароли не совпадают",
+  );
+  await expect(page.getByLabel("Пароль", { exact: true })).toHaveCSS(
+    "border-color",
+    "rgb(255, 116, 104)",
+  );
   await page.getByLabel("Подтверждение пароля").fill(password);
+  await expect(page.getByRole("alert")).toHaveCount(0);
   await page.getByRole("button", { name: "Зарегистрироваться" }).click();
   await expect(page).toHaveURL(/\/profile$/);
   await expect(page.getByText(name, { exact: true })).toBeVisible();
@@ -133,7 +159,10 @@ test("прокрутка раскрывает историю выезда и п�
     .getByRole("link", { name: "Зарегистрироваться", exact: true })
     .last()
     .click();
-  await expect(page).toHaveURL(/\/register$/);
+  await expect(page.getByRole("dialog", { name: "Регистрация" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page).toHaveURL(/\/$/);
 });
 
 test("при уменьшении движения все этапы доступны для чтения", async ({
@@ -150,4 +179,49 @@ test("при уменьшении движения все этапы досту�
   ]) {
     await expect(story.getByRole("heading", { name: title })).toBeVisible();
   }
+});
+
+test("смена пароля требует текущий пароль и подтверждение нового", async ({
+  page,
+}) => {
+  const email = `auth-${randomUUID()}@example.com`;
+  const nextPassword = "AnotherSecurePass123!";
+  await page.goto("/register");
+  await page.getByLabel("Имя пользователя").fill(name);
+  await page.getByLabel("Email", { exact: true }).fill(email);
+  await page.getByLabel("Пароль", { exact: true }).fill(password);
+  await page.getByLabel("Подтверждение пароля").fill(password);
+  await page.getByRole("button", { name: "Зарегистрироваться" }).click();
+  await expect(page).toHaveURL(/\/profile$/);
+  await page.getByRole("button", { name: "Изменить пароль" }).click();
+  await page.getByLabel("Текущий пароль").fill("wrong-password");
+  await page.getByLabel("Новый пароль", { exact: true }).fill(nextPassword);
+  await page.getByLabel("Подтвердите новый пароль").fill("different");
+  await expect(page.getByRole("alert")).toHaveText(
+    "введенные пароли не совпадают",
+  );
+  await expect(page.getByLabel("Новый пароль", { exact: true })).toHaveCSS(
+    "border-color",
+    "rgb(255, 116, 104)",
+  );
+  await expect(page.getByLabel("Подтвердите новый пароль")).toHaveCSS(
+    "border-color",
+    "rgb(255, 116, 104)",
+  );
+  await page.getByRole("button", { name: "Сохранить" }).click();
+  await expect(page.getByRole("alert")).toHaveText(
+    "введенные пароли не совпадают",
+  );
+  await page.getByLabel("Подтвердите новый пароль").fill(nextPassword);
+  await expect(page.getByRole("alert")).toHaveCount(0);
+  await page.getByRole("button", { name: "Сохранить" }).click();
+  await expect(page.getByRole("alert")).toHaveText("Неверный текущий пароль");
+  await page.getByLabel("Текущий пароль").fill(password);
+  await page.getByRole("button", { name: "Сохранить" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.getByRole("button", { name: "Выйти", exact: true }).click();
+  await page.getByLabel("Email", { exact: true }).fill(email);
+  await page.getByLabel("Пароль", { exact: true }).fill(nextPassword);
+  await page.getByRole("button", { name: "Войти", exact: true }).click();
+  await expect(page).toHaveURL(/\/profile$/);
 });

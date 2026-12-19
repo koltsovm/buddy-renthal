@@ -1,15 +1,25 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import React from "react";
 import { MemoryRouter } from "react-router-dom";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { AuthApiError } from "@/lib/authApi";
 
 import RegisterPage from "./RegisterPage";
 
+afterEach(cleanup);
+
 const mockMutate = vi.fn();
+let registrationError: AuthApiError | null = null;
 
 vi.mock("@/hooks/useAuth", () => ({
-  useRegister: () => ({ mutate: mockMutate, isLoading: false }),
+  useRegister: () => ({
+    mutate: mockMutate,
+    isLoading: false,
+    isError: Boolean(registrationError),
+    error: registrationError,
+  }),
 }));
 
 const createWrapper = () => {
@@ -26,6 +36,7 @@ const createWrapper = () => {
 describe("RegisterPage", () => {
   beforeEach(() => {
     mockMutate.mockReset();
+    registrationError = null;
   });
 
   it("should render registration form with title", () => {
@@ -36,17 +47,6 @@ describe("RegisterPage", () => {
     expect(screen.getByPlaceholderText(/Иван Иванов/i)).toBeTruthy();
     expect(screen.getByPlaceholderText(/ivan@example.com/i)).toBeTruthy();
     expect(screen.getAllByPlaceholderText(/••••••••••••••••/i)).toHaveLength(2);
-  });
-
-  it("should render 'Вернуться на главную' button", () => {
-    const wrapper = createWrapper();
-    const { container } = render(<RegisterPage />, { wrapper });
-
-    const buttons = container.querySelectorAll("button");
-    const back = Array.from(buttons).find((b) =>
-      b.textContent?.includes("Вернуться на главную"),
-    );
-    expect(back).toBeTruthy();
   });
 
   it("should call useRegister mutate on form submit", () => {
@@ -79,6 +79,58 @@ describe("RegisterPage", () => {
       email: "test@example.com",
       password: "SecurePass123456!",
     });
+  });
+
+  it("does not register when the passwords differ", () => {
+    render(<RegisterPage />, { wrapper: createWrapper() });
+    fireEvent.change(screen.getByLabelText("Имя пользователя"), {
+      target: { value: "Иван" },
+    });
+    fireEvent.change(screen.getByLabelText("Email"), {
+      target: { value: "ivan@example.com" },
+    });
+    fireEvent.change(screen.getByLabelText("Пароль"), {
+      target: { value: "first" },
+    });
+    fireEvent.change(screen.getByLabelText("Подтверждение пароля"), {
+      target: { value: "second" },
+    });
+    expect(screen.getByRole("alert").textContent).toBe(
+      "введенные пароли не совпадают",
+    );
+    expect(screen.getByLabelText("Пароль").getAttribute("aria-invalid")).toBe(
+      "true",
+    );
+    expect(
+      screen
+        .getByLabelText("Подтверждение пароля")
+        .getAttribute("aria-invalid"),
+    ).toBe("true");
+    fireEvent.click(screen.getByRole("button", { name: "Зарегистрироваться" }));
+    expect(screen.getByText("введенные пароли не совпадают")).toBeTruthy();
+    expect(mockMutate).not.toHaveBeenCalled();
+    fireEvent.change(screen.getByLabelText("Пароль"), {
+      target: { value: "second" },
+    });
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(
+      screen
+        .getByLabelText("Подтверждение пароля")
+        .getAttribute("aria-invalid"),
+    ).toBeNull();
+  });
+
+  it("keeps entered values visible when registration fails", () => {
+    const { rerender } = render(<RegisterPage />, { wrapper: createWrapper() });
+    const name = screen.getByLabelText("Имя пользователя") as HTMLInputElement;
+    const email = screen.getByLabelText("Email") as HTMLInputElement;
+    fireEvent.change(name, { target: { value: "Иван" } });
+    fireEvent.change(email, { target: { value: "ivan@example.com" } });
+    registrationError = new AuthApiError(503, "Сервис недоступен");
+    rerender(<RegisterPage />);
+    expect(screen.getByRole("alert").textContent).toBe("Сервис недоступен");
+    expect(name.value).toBe("Иван");
+    expect(email.value).toBe("ivan@example.com");
   });
 
   it("should render 'Войти' link", () => {

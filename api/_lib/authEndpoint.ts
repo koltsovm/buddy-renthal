@@ -67,11 +67,13 @@ export function authUserResponse(
   session?: Session,
 ): Response {
   const name: unknown = user.user_metadata.name;
+  const avatar: unknown = user.user_metadata.avatar;
   const response = ok({
     user: {
       id: user.id,
       email: user.email ?? "",
       name: typeof name === "string" ? name : "",
+      ...(typeof avatar === "string" ? { avatar } : {}),
     },
   });
   return session ? withSessionCookies(req, response, session) : response;
