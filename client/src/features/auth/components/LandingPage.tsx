@@ -6,18 +6,26 @@ import { Link } from "react-router-dom";
 
 const stages = [
   {
+    photo: "/images/quad.webp",
+    group: "Лесная тропа",
     title: "Соберите свою группу",
     text: "Договоритесь с друзьями, добавьте технику и отправьте им ссылку-приглашение.",
   },
   {
+    photo: "/images/boat.webp",
+    group: "У причала",
     title: "Выберите время",
     text: "Откройте общий календарь и забронируйте свободный слот для поездки.",
   },
   {
+    photo: "/images/snowmobile.webp",
+    group: "Северный склон",
     title: "Запишите моточасы",
     text: "После поездки зафиксируйте фактические часы работы техники.",
   },
   {
+    photo: "/images/jetski.webp",
+    group: "Тихая бухта",
     title: "Записывайте расходы",
     text: "Записывайте затраты на топливо, обслуживание и хранение в группе.",
   },
@@ -28,14 +36,14 @@ function Scene({ index }: { index: number }) {
     <div className="rl-preview">
       <div className="rl-preview-top">
         <span className="rl-mark">Б</span>
-        <strong>Лесная тропа</strong>
+        <strong>{stages[index].group}</strong>
         <small>Пример</small>
       </div>
       <div className="rl-preview-body">
         {index === 0 && (
           <>
             <h3>Группа собственников</h3>
-            <p className="rl-ui-muted">KTM 350 EXC-F · эндуро</p>
+            <p className="rl-ui-muted">Квадроцикл</p>
             <div className="rl-ui-row">
               <span>Алексей</span>
               <b>Владелец</b>
@@ -53,7 +61,7 @@ function Scene({ index }: { index: number }) {
         {index === 1 && (
           <>
             <h3>Календарь</h3>
-            <p className="rl-ui-muted">KTM 350 EXC-F · 12–18 мая</p>
+            <p className="rl-ui-muted">Моторная лодка · 12–18 мая</p>
             <div className="rl-week">
               {["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"].map((day, i) => (
                 <div
@@ -74,13 +82,13 @@ function Scene({ index }: { index: number }) {
         {index === 2 && (
           <>
             <h3>Журнал выездов</h3>
-            <p className="rl-ui-muted">KTM 350 EXC-F</p>
+            <p className="rl-ui-muted">Снегоход</p>
             <div className="rl-ui-row">
-              <span>Дмитрий · 17 мая</span>
+              <span>Дмитрий · 17 января</span>
               <b>4 моточаса</b>
             </div>
             <div className="rl-ui-row">
-              <span>Алексей · 10 мая</span>
+              <span>Алексей · 10 января</span>
               <b>2 моточаса</b>
             </div>
           </>
@@ -88,7 +96,7 @@ function Scene({ index }: { index: number }) {
         {index === 3 && (
           <>
             <h3>Журнал расходов</h3>
-            <p className="rl-ui-muted">KTM 350 EXC-F · 17 мая</p>
+            <p className="rl-ui-muted">Гидроцикл · 17 июля</p>
             <div className="rl-ui-row">
               <span>Топливо · Дмитрий</span>
               <b>1 850 ₽</b>
@@ -179,6 +187,16 @@ export default function LandingPage({
           aria-label="Как это работает"
         >
           <div className="rl-story-inner">
+            {stages.map((item, index) => (
+              <img
+                key={item.photo}
+                className="rl-story-photo"
+                src={item.photo}
+                alt=""
+                loading="lazy"
+                data-active={index === active}
+              />
+            ))}
             <div className="rl-story-copy">
               <p className="rl-kicker">Как это работает</p>
               <h2>{stage.title}</h2>
@@ -229,6 +247,12 @@ export default function LandingPage({
           <ol className="rl-reduced-stages">
             {stages.map((item, index) => (
               <li key={item.title}>
+                <img
+                  className="rl-static-photo"
+                  src={item.photo}
+                  alt=""
+                  loading="lazy"
+                />
                 <h3>{item.title}</h3>
                 <p>{item.text}</p>
                 <Scene index={index} />

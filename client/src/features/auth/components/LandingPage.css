@@ -128,8 +128,8 @@
 }
 .rl-story {
   height: 400vh;
-  background: #e9e5db;
-  color: #242923;
+  background: #18201d;
+  color: #fffdf6;
 }
 .rl-story-inner {
   position: sticky;
@@ -156,7 +156,7 @@
   max-width: 500px;
 }
 .rl-story .rl-kicker {
-  color: #79511e;
+  color: #ffcb83;
 }
 .rl-progress {
   display: flex;
@@ -168,7 +168,7 @@
   padding: 8px 14px;
 }
 .rl-progress button[aria-current] {
-  border-color: #79511e;
+  border-color: #ffcb83;
   font-weight: 700;
 }
 .rl-preview {
@@ -310,7 +310,7 @@
   background: #b9b6ac;
 }
 .rl-progress-track div {
-  background: #79511e;
+  background: #ffcb83;
   height: 100%;
   transform: scaleX(0);
   transform-origin: left;
@@ -415,4 +415,49 @@
     font-size: 24px;
     font-weight: 700;
   }
+}
+
+.rl-story-inner {
+  isolation: isolate;
+  align-items: end;
+  padding-bottom: clamp(24px, 5vh, 60px);
+}
+.rl-story-photo,
+.rl-story-inner::before {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.rl-story-photo {
+  z-index: -2;
+  object-fit: cover;
+  object-position: center 28%;
+  opacity: 0;
+  transition: opacity 450ms ease;
+}
+.rl-story-photo[data-active="true"] {
+  opacity: 1;
+}
+.rl-story-inner::before {
+  content: "";
+  z-index: -1;
+  background: linear-gradient(
+    0deg,
+    #101815fa 5%,
+    #101815ed 36%,
+    #10181599 57%,
+    transparent 76%
+  );
+}
+.rl-story-copy {
+  text-shadow: 0 1px 5px #101815;
+}
+.rl-static-photo {
+  width: 100%;
+  height: clamp(170px, 45vw, 360px);
+  object-fit: cover;
+  object-position: center 27%;
+  margin-bottom: 20px;
 }
