@@ -49,7 +49,7 @@ test("лендинг доступен гостям, личный кабинет 
   await expect(page).toHaveTitle(/Братский прокат/);
   await page
     .getByRole("navigation")
-    .getByRole("button", { name: "Войти", exact: true })
+    .getByRole("link", { name: "Войти", exact: true })
     .click();
   await expect(page).toHaveURL(/\/login$/);
   await page.goto("/profile");
@@ -101,4 +101,53 @@ test("регистрация, восстановление сессии, вых�
   await page.getByRole("button", { name: "Войти", exact: true }).click();
   await expect(page).toHaveURL(/\/profile$/);
   await expect(page.getByText(email, { exact: true })).toBeVisible();
+});
+
+test("прокрутка раскрывает историю выезда и приводит к регистрации", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.locator('a[href="#how-it-works"]').first().click();
+  const story = page.locator("#how-it-works");
+  await expect(
+    story.getByRole("heading", { name: "Соберите свою группу" }),
+  ).toBeVisible();
+  await story.evaluate((el) => {
+    window.scrollBy(
+      0,
+      (el.getBoundingClientRect().height - window.innerHeight) * 0.8,
+    );
+  });
+  await expect(
+    story.getByRole("heading", { name: "Записывайте расходы" }),
+  ).toBeVisible();
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () => document.documentElement.scrollWidth <= window.innerWidth,
+      ),
+    )
+    .toBe(true);
+  await page
+    .getByRole("link", { name: "Зарегистрироваться", exact: true })
+    .last()
+    .click();
+  await expect(page).toHaveURL(/\/register$/);
+});
+
+test("при уменьшении движения все этапы доступны для чтения", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const story = page.locator("#how-it-works");
+  for (const title of [
+    "Соберите свою группу",
+    "Выберите время",
+    "Запишите моточасы",
+    "Записывайте расходы",
+  ]) {
+    await expect(story.getByRole("heading", { name: title })).toBeVisible();
+  }
 });
