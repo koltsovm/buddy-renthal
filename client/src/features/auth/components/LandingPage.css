@@ -375,23 +375,24 @@
   border: 1px solid #ded9cc;
 }
 .rl-week > div {
-  min-height: 100px;
+  min-height: 48px;
   border-right: 1px solid #ded9cc;
   padding: 5px 2px;
   text-align: center;
   font-size: 11px;
 }
 .rl-week span,
-.rl-week strong,
-.rl-week b {
+.rl-week strong {
   display: block;
 }
-.rl-week b {
-  margin-top: 8px;
+.rl-booked-day {
   background: #e9ad59;
-  border-radius: 4px;
-  overflow-wrap: anywhere;
-  font-size: 10px;
+}
+.rl-booking {
+  flex-wrap: wrap;
+}
+.rl-booking > * {
+  white-space: nowrap;
 }
 .rl-reduced-stages .rl-preview {
   margin-top: 16px;

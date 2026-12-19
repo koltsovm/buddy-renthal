@@ -56,18 +56,18 @@ function Scene({ index }: { index: number }) {
             <p className="rl-ui-muted">KTM 350 EXC-F · 12–18 мая</p>
             <div className="rl-week">
               {["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"].map((day, i) => (
-                <div key={day}>
+                <div
+                  key={day}
+                  className={i === 5 ? "rl-booked-day" : undefined}
+                >
                   <span>{day}</span>
                   <strong>{12 + i}</strong>
-                  {i === 5 && (
-                    <b>
-                      10:00
-                      <br />
-                      Дмитрий
-                    </b>
-                  )}
                 </div>
               ))}
+            </div>
+            <div className="rl-ui-row rl-booking">
+              <span>17 мая · 10:00</span>
+              <b>Дмитрий</b>
             </div>
           </>
         )}
