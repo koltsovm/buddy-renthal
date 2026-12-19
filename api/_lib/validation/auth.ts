@@ -8,13 +8,6 @@ export const LoginSchema = z
   .strict();
 
 export const RegisterSchema = LoginSchema.extend({
-  password: z
-    .string()
-    .min(16, "Пароль должен быть не короче 16 символов")
-    .regex(
-      /[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/,
-      "Пароль должен содержать хотя бы один спецсимвол",
-    ),
   name: z
     .string()
     .trim()

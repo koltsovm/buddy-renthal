@@ -38,3 +38,20 @@ it("releases a stalled request so a queued logout can proceed", async () => {
     "/api/auth/logout",
   ]);
 });
+
+it("reports an unavailable API when Vite returns a non-JSON response", async () => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn().mockResolvedValue(new Response("", { status: 404 })),
+  );
+  const result = authApi.register({
+    name: "Иван",
+    email: "ivan@example.com",
+    password: "password",
+  });
+  await expect(result).rejects.toMatchObject({
+    name: "AuthApiError",
+    status: 404,
+    message: "API входа недоступен. Проверьте запуск сервера",
+  });
+});

@@ -1,7 +1,9 @@
-# Проектные значения по умолчанию для новых локальных сессий Codex.
 model = "gpt-6-luna"
 model_reasoning_effort = "low"
+model_verbosity = "low"
 
 [agents]
 default_subagent_model = "gpt-6-luna"
 default_subagent_reasoning_effort = "low"
+max_depth = 1
+max_threads = 2

@@ -11,9 +11,6 @@ const LandingPage = lazy(
   () => import("./features/auth/components/LandingPage"),
 );
 const LoginPage = lazy(() => import("./features/auth/components/LoginPage"));
-const RegisterPage = lazy(
-  () => import("./features/auth/components/RegisterPage"),
-);
 const ProfilePage = lazy(
   () => import("./features/auth/components/ProfilePage"),
 );
@@ -38,11 +35,7 @@ export default function AppRoutes() {
         />
         <Route
           path="/register"
-          element={
-            <GuestRoute session={session}>
-              <RegisterPage />
-            </GuestRoute>
-          }
+          element={<LandingPage authenticated={Boolean(session.data)} />}
         />
         <Route
           path="/profile"

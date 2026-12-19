@@ -50,6 +50,12 @@ export const POST = authPost(
     });
     if (error) {
       checkAuthAvailability(error);
+      if (error.code === "weak_password") {
+        throw new ApiError(
+          400,
+          "Supabase отклонил пароль. Увеличьте его длину",
+        );
+      }
       throw new ApiError(
         400,
         "Не удалось зарегистрироваться с указанными email и паролем",

@@ -461,3 +461,122 @@
   object-position: center 27%;
   margin-bottom: 20px;
 }
+
+.rl-register-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(440px, calc(100% - 32px));
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  border: 1px solid #d5c9ad55;
+  border-radius: 22px;
+  padding: clamp(24px, 5vw, 36px);
+  background: #202a25ed;
+  color: #fffaf0;
+  font-family: Arial, sans-serif;
+  box-shadow: 0 24px 80px #080e0bc0;
+  backdrop-filter: blur(20px);
+}
+.rl-register-dialog::backdrop {
+  background: #0b1411a6;
+  backdrop-filter: blur(5px);
+}
+.rl-dialog-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid #ffffff40;
+  border-radius: 50%;
+  color: #fffaf0;
+}
+.rl-dialog-close:hover {
+  background: #ffffff19;
+}
+.rl-register-heading {
+  padding-right: 28px;
+  margin-bottom: 24px;
+}
+.rl-register-heading h1 {
+  font-size: clamp(27px, 5vw, 36px);
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -0.045em;
+}
+.rl-register-heading p,
+.rl-register-login {
+  color: #d3d5ca;
+  font-size: 15px;
+}
+.rl-register-heading p {
+  margin-top: 6px;
+}
+.rl-register-form {
+  display: grid;
+  gap: 14px;
+}
+.rl-field-label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: #f1eee4;
+  margin-bottom: 5px;
+}
+.rl-field {
+  display: block;
+  width: 100%;
+  border: 1px solid #68746b;
+  border-radius: 9px;
+  background: #141d18d9;
+  color: #fffaf0;
+  padding: 10px 12px;
+  font-size: 16px;
+}
+.rl-field::placeholder {
+  color: #a6b0a7;
+}
+.rl-field.is-invalid {
+  border-color: #ff9a89;
+}
+.rl-register-dialog :is(input, button, a):focus-visible {
+  outline: 2px solid #e9ad59;
+  outline-offset: 3px;
+}
+.rl-field-error {
+  color: #ffad9f;
+  font-size: 13px;
+  margin-top: 4px;
+}
+.rl-register-submit {
+  width: 100%;
+  background: #e9ad59;
+  color: #191b16;
+  border-radius: 24px;
+  padding: 12px 16px;
+  font-weight: 700;
+}
+.rl-register-submit:hover {
+  background: #f5bf75;
+}
+.rl-register-submit:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+.rl-register-login {
+  text-align: center;
+  margin-top: 18px;
+}
+.rl-register-link {
+  color: #ffcb83;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.rl-field[aria-invalid="true"] {
+  border-color: #ff7468;
+}

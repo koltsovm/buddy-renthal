@@ -9,6 +9,7 @@ import { POST as login } from "../auth/login.js";
 import { POST as logout } from "../auth/logout.js";
 import { POST as register } from "../auth/register.js";
 import { POST as session } from "../auth/session.js";
+import { POST as update } from "../auth/update.js";
 import { ACCESS_COOKIE, REFRESH_COOKIE } from "./authCookies.js";
 
 const { auth, fetchSettings } = vi.hoisted(() => ({
@@ -17,6 +18,9 @@ const { auth, fetchSettings } = vi.hoisted(() => ({
     signUp: vi.fn(),
     getUser: vi.fn(),
     refreshSession: vi.fn(),
+    setSession: vi.fn(),
+    updateUser: vi.fn(),
+    signOut: vi.fn(),
     admin: { signOut: vi.fn() },
   },
   fetchSettings: vi.fn(),
@@ -177,8 +181,7 @@ describe("login and registration", () => {
   it.each([
     { name: " ".repeat(100) },
     { name: "И".repeat(101) },
-    { password: "too-short!" },
-    { password: "missingSpecialChar" },
+    { password: "" },
   ])(
     "rejects invalid registration input %o before calling Supabase",
     async (invalid) => {
@@ -190,6 +193,32 @@ describe("login and registration", () => {
       expect(auth.signUp).not.toHaveBeenCalled();
     },
   );
+
+  it("accepts a short password without special characters", async () => {
+    auth.signUp.mockResolvedValue({
+      data: { user, session: issued },
+      error: null,
+    });
+    const response = await register(
+      request({ email: user.email, name: "Иван", password: "short" }),
+    );
+    expect(response.status).toBe(200);
+    expect(auth.signUp).toHaveBeenCalledWith(
+      expect.objectContaining({ password: "short" }),
+    );
+  });
+
+  it("reports a password rejected by Supabase", async () => {
+    auth.signUp.mockResolvedValue({
+      data: { user: null, session: null },
+      error: new AuthApiError("weak password", 422, "weak_password"),
+    });
+    const response = await register(
+      request({ email: user.email, name: "Иван", password: "short" }),
+    );
+    expect(response.status).toBe(400);
+    expect((await response.json()).error).toMatch(/Увеличьте его длину/);
+  });
 
   it("does not start signup if confirmations are enabled", async () => {
     fetchSettings.mockImplementation(async () =>
@@ -222,6 +251,61 @@ describe("login and registration", () => {
       ),
     });
     expect((await login(request(credentials))).status).toBe(401);
+  });
+});
+
+describe("password update", () => {
+  const cookie = `${ACCESS_COOKIE}=access; ${REFRESH_COOKIE}=refresh`;
+
+  it.each([
+    { password: "new" },
+    { currentPassword: "old" },
+    { password: "new", currentPassword: "" },
+  ])("requires both passwords before contacting Supabase", async (body) => {
+    expect((await update(request(body, { cookie }))).status).toBe(400);
+    expect(auth.getUser).not.toHaveBeenCalled();
+  });
+
+  it("rejects an incorrect current password without updating the account", async () => {
+    auth.getUser.mockResolvedValue({ data: { user }, error: null });
+    auth.signInWithPassword.mockResolvedValue({
+      data: { user: null },
+      error: new AuthApiError(
+        "invalid credentials",
+        400,
+        "invalid_credentials",
+      ),
+    });
+    const response = await update(
+      request({ password: "new", currentPassword: "wrong" }, { cookie }),
+    );
+    expect(response.status).toBe(400);
+    expect((await response.json()).error).toMatch(/Неверный текущий пароль/);
+    expect(auth.updateUser).not.toHaveBeenCalled();
+  });
+
+  it("verifies the current password before updating", async () => {
+    auth.getUser.mockResolvedValue({ data: { user }, error: null });
+    auth.signInWithPassword.mockResolvedValue({
+      data: { user, session: issued },
+      error: null,
+    });
+    auth.signOut.mockResolvedValue({ error: null });
+    auth.setSession.mockResolvedValue({
+      data: { session: issued },
+      error: null,
+    });
+    auth.updateUser.mockResolvedValue({ data: { user }, error: null });
+    const response = await update(
+      request({ password: "new", currentPassword: "old" }, { cookie }),
+    );
+    expect(response.status).toBe(200);
+    expect(auth.signInWithPassword).toHaveBeenCalledWith({
+      email: user.email,
+      password: "old",
+    });
+    expect(auth.signOut).toHaveBeenCalledWith({ scope: "local" });
+    expect(auth.updateUser).toHaveBeenCalledWith({ password: "new" });
   });
 });
 
