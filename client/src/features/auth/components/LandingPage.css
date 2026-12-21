@@ -58,7 +58,8 @@
 }
 .rl-hero {
   position: relative;
-  min-height: min(900px, 100svh);
+  min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   align-items: center;
   padding: 110px 6% 100px;
@@ -232,7 +233,6 @@
     padding: 8px;
   }
   .rl-hero {
-    min-height: 100svh;
     align-items: flex-end;
     padding: 140px 6% 100px;
     background-image:
