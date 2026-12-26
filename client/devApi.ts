@@ -27,7 +27,7 @@ export function localApi(): Plugin {
       server.middlewares.use((req, res, next) => {
         const path = req.url?.split("?")[0] ?? "";
         const match = /^\/api\/auth\/([^/]+)$/.exec(path);
-        if (!match || !authRoutes.has(match[1])) {
+        if (path !== "/api/bookings" && (!match || !authRoutes.has(match[1]))) {
           next();
           return;
         }
@@ -72,9 +72,7 @@ export function localApi(): Plugin {
             headers,
             body: Buffer.concat(chunks).toString("utf8"),
           });
-          const module = await server.ssrLoadModule(
-            `/../api/auth/${match[1]}.ts`,
-          );
+          const module = await server.ssrLoadModule(`/..${path}.ts`);
           const response: Response = await module.POST(request);
           res.statusCode = response.status;
           response.headers.forEach((value, key) => {

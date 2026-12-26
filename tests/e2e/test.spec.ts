@@ -12,6 +12,20 @@ const live = process.env.AUTH_E2E_LOCAL === "1";
 test.beforeEach(async ({ page }) => {
   if (live) return;
 
+  await page.route("**/api/bookings", (route) =>
+    route.fulfill({
+      json: {
+        data: {
+          groups: [],
+          equipment: [],
+          slots: [],
+          reports: [],
+          history: [],
+        },
+        error: null,
+      },
+    }),
+  );
   let currentUser: { id: string; email: string; name: string } | null = null;
   let registeredEmail = "";
   let registeredPassword = password;
