@@ -1,0 +1,154 @@
+.rl-register-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(440px, calc(100% - 32px));
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+  padding: clamp(24px, 5vw, 36px);
+  background: var(--panel);
+  color: white;
+}
+.rl-register-dialog::backdrop {
+  background: #070808a8;
+  backdrop-filter: blur(5px);
+}
+.rl-dialog-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid #ffffff40;
+  border-radius: 50%;
+  color: white;
+}
+.rl-dialog-close:hover {
+  background: #ffffff19;
+}
+.rl-register-heading {
+  padding-right: 28px;
+  margin-bottom: 24px;
+}
+.rl-register-heading h1 {
+  font-size: clamp(27px, 5vw, 36px);
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}
+.rl-register-heading p,
+.rl-register-login {
+  color: var(--subtle);
+  font-size: 15px;
+}
+.rl-register-heading p {
+  margin-top: 6px;
+}
+.rl-register-form {
+  display: grid;
+  gap: 14px;
+}
+.rl-field-label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: white;
+  margin-bottom: 5px;
+}
+.rl-field {
+  display: block;
+  width: 100%;
+  border: 1px solid #686b6b;
+  border-radius: 9px;
+  background: var(--coal);
+  color: white;
+  padding: 10px 12px;
+  font-size: 16px;
+}
+.rl-field::placeholder {
+  color: #a6abab;
+}
+.rl-field.is-invalid {
+  border-color: #ff9a89;
+}
+.rl-register-dialog :is(input, button, a):focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 3px;
+}
+.rl-field-error {
+  color: #ffad9f;
+  font-size: 13px;
+  margin-top: 4px;
+}
+.rl-register-submit {
+  margin-top: 8px;
+  min-height: 48px;
+  width: 100%;
+  background: var(--orange);
+  color: var(--coal);
+  border-radius: 24px;
+  padding: 12px 16px;
+  font-weight: 700;
+}
+.rl-register-submit:hover {
+  background: #ff8951;
+}
+
+.rl-register-login {
+  text-align: center;
+  margin-top: 18px;
+}
+.rl-register-link {
+  color: #ff965f;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.rl-field[aria-invalid="true"] {
+  border-color: #ff7468;
+}
+
+.rl-login-page {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 40px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 32px var(--gutter) 80px;
+  background:
+    linear-gradient(90deg, var(--coal) 30%, #111313e0 42%, #11131330 80%),
+    url("/images/enduro.webp") center / cover;
+}
+.rl-login-page .rl-brand {
+  width: fit-content;
+}
+.rl-login-panel {
+  width: min(100%, 390px);
+  align-self: center;
+}
+.rl-back {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 14px;
+  color: var(--subtle);
+  margin-bottom: 20px;
+}
+.rl-back:hover {
+  color: white;
+}
+
+@media (max-width: 760px) {
+  .rl-login-page {
+    background: var(--coal);
+  }
+  .rl-login-panel {
+    justify-self: center;
+  }
+}

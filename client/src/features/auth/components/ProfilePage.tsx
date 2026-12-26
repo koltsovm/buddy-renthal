@@ -8,6 +8,7 @@ import { useLogout } from "@/hooks/useAuth";
 import { authApi } from "@/lib/authApi";
 import { useAuthStore } from "@/stores/authStore";
 
+import Brand from "./Brand";
 import PasswordFields from "./PasswordFields";
 import { passwordMismatchMessage } from "./passwordMatch";
 
@@ -138,9 +139,7 @@ export default function ProfilePage({
   return (
     <main className="profile-shell">
       <header className="profile-header">
-        <Link to="/" className="profile-brand">
-          <span className="profile-mark">Б</span> Братский прокат
-        </Link>
+        <Brand />
         <button
           className="profile-link"
           onClick={() => logout.mutate()}
@@ -152,7 +151,6 @@ export default function ProfilePage({
       <div className="profile-content">
         <div className="profile-heading">
           <div>
-            <p className="profile-kicker">Рабочее пространство</p>
             <h1>Личный кабинет</h1>
           </div>
           <Link className="profile-link" to="/">

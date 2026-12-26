@@ -225,3 +225,39 @@ test("смена пароля требует текущий пароль и по
   await page.getByRole("button", { name: "Войти", exact: true }).click();
   await expect(page).toHaveURL(/\/profile$/);
 });
+
+test("галерея и примеры работают с клавиатуры и на узком экране", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const gallery = page.getByRole("group", { name: "Виды техники" });
+  await gallery.getByRole("button", { name: "Предыдущее фото" }).press("Enter");
+  await expect(
+    gallery.getByRole("button", { name: "Гидроцикл" }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await gallery.getByRole("button", { name: "Следующее фото" }).click();
+  await expect(gallery.getByRole("button", { name: "Эндуро" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.evaluate(() => document.fonts.ready);
+  await expect(
+    gallery.getByRole("button", { name: "Гидроцикл" }),
+  ).toBeInViewport({ ratio: 1 });
+  await gallery.getByRole("button", { name: "Лодка" }).click();
+  await expect(page.locator('.rl-backdrop img[data-active="true"]')).toHaveCSS(
+    "transition-duration",
+    "0s",
+  );
+  await page.getByRole("link", { name: "Как это работает" }).click();
+  const guide = page.getByRole("region", { name: "Как это работает" });
+  await expect(guide).toBeInViewport();
+  await guide.getByRole("button", { name: /Выберите время/ }).click();
+  await expect(guide.getByRole("heading", { name: "Календарь" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    320,
+  );
+});
