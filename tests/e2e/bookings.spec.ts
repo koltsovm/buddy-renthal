@@ -15,6 +15,11 @@ test("календарь техники, часы, смена месяца и п
       },
     }),
   );
+  await page.route("**/api/groups", (route) =>
+    route.fulfill({
+      json: { data: { groups: [], applications: [] }, error: null },
+    }),
+  );
   await page.route("**/api/bookings", (route) => {
     const body = route.request().postDataJSON();
     if (body.action === "list")

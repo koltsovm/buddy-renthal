@@ -8,6 +8,7 @@ import {
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 
+import { useInviteHash } from "@/features/groups/invite";
 import { authApi, AuthApiError, type AuthUser } from "@/lib/authApi";
 import { useAuthStore } from "@/stores/authStore";
 
@@ -50,6 +51,7 @@ function useSessionMutation<T>(
   fallbackError: string,
 ) {
   const navigate = useNavigate();
+  const invite = useInviteHash();
   const queryClient = useQueryClient();
   return useMutation({
     mutationKey: authMutationKey,
@@ -59,7 +61,7 @@ function useSessionMutation<T>(
     onSuccess: (user) => {
       applyUser(queryClient, user);
       queryClient.setQueryData(sessionKey, user);
-      navigate(destination, { replace: true });
+      navigate(user ? destination + invite : destination, { replace: true });
     },
     onError: (error) => {
       void queryClient.invalidateQueries({ queryKey: sessionKey });

@@ -12,6 +12,11 @@ const live = process.env.AUTH_E2E_LOCAL === "1";
 test.beforeEach(async ({ page }) => {
   if (live) return;
 
+  await page.route("**/api/groups", (route) =>
+    route.fulfill({
+      json: { data: { groups: [], applications: [] }, error: null },
+    }),
+  );
   await page.route("**/api/bookings", (route) =>
     route.fulfill({
       json: {

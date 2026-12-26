@@ -10,6 +10,8 @@ import {
 import { useState } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 
+import { useInviteHash } from "@/features/groups/invite";
+
 import Brand from "./Brand";
 import RegisterDialog from "./RegisterDialog";
 
@@ -251,10 +253,11 @@ export default function LandingPage({
 }) {
   const location = useLocation();
   const navigate = useNavigate();
+  const invite = useInviteHash();
   const registrationOpen = location.pathname === "/register";
   const closeRegistration = () => navigate("/", { replace: true });
   if (authenticated && registrationOpen)
-    return <Navigate to="/profile" replace />;
+    return <Navigate to={"/profile" + invite} replace />;
   const destination = authenticated ? "/profile" : "/register";
   return (
     <div className="rental-landing">

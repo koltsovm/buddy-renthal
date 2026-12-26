@@ -4,11 +4,13 @@ import { ArrowLeft } from "lucide-react";
 import React from "react";
 import { Link, useNavigate } from "react-router-dom";
 
+import { useInviteHash } from "@/features/groups/invite";
 import { useLogin } from "@/hooks/useAuth";
 
 import Brand from "./Brand";
 
 export default function LoginPage() {
+  const invite = useInviteHash();
   const navigate = useNavigate();
   const loginMutation = useLogin();
 
@@ -31,7 +33,11 @@ export default function LoginPage() {
         </button>
         <div className="rl-register-heading">
           <h1>Вход</h1>
-          <p>Войдите в свой аккаунт</p>
+          <p>
+            {invite
+              ? "Войдите, чтобы принять приглашение в группу"
+              : "Войдите в свой аккаунт"}
+          </p>
         </div>
         <form className="rl-register-form" onSubmit={handleSignIn}>
           <div>
@@ -72,7 +78,7 @@ export default function LoginPage() {
         </form>
         <p className="rl-register-login">
           Нет аккаунта?{" "}
-          <Link to="/register" className="rl-register-link">
+          <Link to={"/register" + invite} className="rl-register-link">
             Зарегистрироваться
           </Link>
         </p>

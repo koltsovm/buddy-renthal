@@ -15,6 +15,8 @@ import ProfilePage from "./ProfilePage";
 
 afterEach(cleanup);
 
+vi.mock("@/features/groups/GroupPanel", () => ({ GroupPanel: () => null }));
+
 vi.mock("@/features/bookings/EquipmentBookings", () => ({
   EquipmentBookings: () => null,
 }));

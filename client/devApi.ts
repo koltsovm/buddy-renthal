@@ -27,7 +27,11 @@ export function localApi(): Plugin {
       server.middlewares.use((req, res, next) => {
         const path = req.url?.split("?")[0] ?? "";
         const match = /^\/api\/auth\/([^/]+)$/.exec(path);
-        if (path !== "/api/bookings" && (!match || !authRoutes.has(match[1]))) {
+        if (
+          path !== "/api/bookings" &&
+          path !== "/api/groups" &&
+          (!match || !authRoutes.has(match[1]))
+        ) {
           next();
           return;
         }

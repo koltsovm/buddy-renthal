@@ -3,6 +3,7 @@ import "./Auth.css";
 import React from "react";
 import { Link } from "react-router-dom";
 
+import { useInviteHash } from "@/features/groups/invite";
 import { useRegister } from "@/hooks/useAuth";
 import { AuthApiError, type RegisterRequest } from "@/lib/authApi";
 
@@ -10,6 +11,7 @@ import PasswordFields from "./PasswordFields";
 import { emailSchema, nameSchema, registerSchema } from "./registerValidation";
 
 export default function RegisterPage() {
+  const invite = useInviteHash();
   const registerMutation = useRegister();
   const [errors, setErrors] = React.useState<Record<string, string>>({});
 
@@ -55,7 +57,11 @@ export default function RegisterPage() {
     <div className="rl-register-content">
       <div className="rl-register-heading">
         <h1 id="registration-title">Регистрация</h1>
-        <p>Создайте свой аккаунт</p>
+        <p>
+          {invite
+            ? "Создайте аккаунт, чтобы принять приглашение"
+            : "Создайте свой аккаунт"}
+        </p>
       </div>
 
       <form className="rl-register-form" onSubmit={handleSubmit}>
@@ -129,7 +135,7 @@ export default function RegisterPage() {
 
       <p className="rl-register-login">
         Уже есть аккаунт?{" "}
-        <Link to="/login" className="rl-register-link">
+        <Link to={"/login" + invite} className="rl-register-link">
           Войти
         </Link>
       </p>

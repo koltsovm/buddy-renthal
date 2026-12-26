@@ -5,6 +5,7 @@ import { type FormEvent, type ReactNode, useState } from "react";
 import { Link } from "react-router-dom";
 
 import { EquipmentBookings } from "@/features/bookings/EquipmentBookings";
+import { GroupPanel } from "@/features/groups/GroupPanel";
 import { useLogout } from "@/hooks/useAuth";
 import { authApi } from "@/lib/authApi";
 import { useAuthStore } from "@/stores/authStore";
@@ -138,6 +139,13 @@ export default function ProfilePage({
               </button>
             </div>
           </section>
+        )}
+        {user && !logout.isLoading && (
+          <GroupPanel
+            key={"groups-" + user.id}
+            userId={user.id}
+            suspended={!!sessionNotice}
+          />
         )}
         {user && !logout.isLoading && (
           <EquipmentBookings

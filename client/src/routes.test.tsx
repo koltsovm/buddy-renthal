@@ -45,20 +45,27 @@ beforeEach(() => {
   useAuthStore.getState().setUser(null);
   fetchMock.mockReset();
   vi.stubGlobal("fetch", (url: string, init: RequestInit) =>
-    url === "/api/bookings"
+    url === "/api/groups"
       ? Promise.resolve(
           Response.json({
-            data: {
-              groups: [],
-              equipment: [],
-              slots: [],
-              reports: [],
-              history: [],
-            },
+            data: { groups: [], applications: [] },
             error: null,
           }),
         )
-      : fetchMock(url, init),
+      : url === "/api/bookings"
+        ? Promise.resolve(
+            Response.json({
+              data: {
+                groups: [],
+                equipment: [],
+                slots: [],
+                reports: [],
+                history: [],
+              },
+              error: null,
+            }),
+          )
+        : fetchMock(url, init),
   );
 });
 
