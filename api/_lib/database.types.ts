@@ -369,7 +369,6 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      can_see_profile: { Args: { p_user_id: string }; Returns: boolean }
       create_group: { Args: { p_name: string }; Returns: string }
       decide_group_request: {
         Args: { p_approve: boolean; p_id: string }
@@ -379,8 +378,6 @@ export type Database = {
         Args: { p_submit: boolean; p_token: string }
         Returns: string
       }
-      is_group_admin: { Args: { p_group_id: string }; Returns: boolean }
-      is_group_member: { Args: { p_group_id: string }; Returns: boolean }
       my_group_requests: {
         Args: Record<PropertyKey, never>
         Returns: {
