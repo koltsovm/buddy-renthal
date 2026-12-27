@@ -1,9 +1,10 @@
+# Экономный профиль для Братского проката.
 model = "gpt-6-luna"
-model_reasoning_effort = "low"
+model_reasoning_effort = "medium"
 model_verbosity = "low"
 
 [agents]
+max_concurrent_threads_per_session = 1
 default_subagent_model = "gpt-6-luna"
 default_subagent_reasoning_effort = "low"
 max_depth = 1
-max_threads = 2

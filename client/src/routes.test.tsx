@@ -44,7 +44,29 @@ function renderRoutes(path: string) {
 beforeEach(() => {
   useAuthStore.getState().setUser(null);
   fetchMock.mockReset();
-  vi.stubGlobal("fetch", fetchMock);
+  vi.stubGlobal("fetch", (url: string, init: RequestInit) =>
+    url === "/api/groups"
+      ? Promise.resolve(
+          Response.json({
+            data: { groups: [], applications: [] },
+            error: null,
+          }),
+        )
+      : url === "/api/bookings"
+        ? Promise.resolve(
+            Response.json({
+              data: {
+                groups: [],
+                equipment: [],
+                slots: [],
+                reports: [],
+                history: [],
+              },
+              error: null,
+            }),
+          )
+        : fetchMock(url, init),
+  );
 });
 
 afterEach(() => {

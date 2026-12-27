@@ -369,9 +369,23 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      can_see_profile: { Args: { p_user_id: string }; Returns: boolean }
-      is_group_admin: { Args: { p_group_id: string }; Returns: boolean }
-      is_group_member: { Args: { p_group_id: string }; Returns: boolean }
+      create_group: { Args: { p_name: string }; Returns: string }
+      decide_group_request: {
+        Args: { p_approve: boolean; p_id: string }
+        Returns: undefined
+      }
+      group_invitation: {
+        Args: { p_submit: boolean; p_token: string }
+        Returns: string
+      }
+      my_group_requests: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          id: string
+          name: string
+          status: Database["public"]["Enums"]["join_request_status"]
+        }[]
+      }
     }
     Enums: {
       booking_status: "active" | "cancelled"
@@ -421,8 +435,7 @@ export type Tables<
 
 export type TablesInsert<
   DefaultSchemaTableNameOrOptions extends
-    | keyof DefaultSchema["Tables"]
-    | { schema: keyof DatabaseWithoutInternals },
+    keyof DefaultSchema["Tables"] | { schema: keyof DatabaseWithoutInternals },
   TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
@@ -446,8 +459,7 @@ export type TablesInsert<
 
 export type TablesUpdate<
   DefaultSchemaTableNameOrOptions extends
-    | keyof DefaultSchema["Tables"]
-    | { schema: keyof DatabaseWithoutInternals },
+    keyof DefaultSchema["Tables"] | { schema: keyof DatabaseWithoutInternals },
   TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
@@ -471,8 +483,7 @@ export type TablesUpdate<
 
 export type Enums<
   DefaultSchemaEnumNameOrOptions extends
-    | keyof DefaultSchema["Enums"]
-    | { schema: keyof DatabaseWithoutInternals },
+    keyof DefaultSchema["Enums"] | { schema: keyof DatabaseWithoutInternals },
   EnumName extends (DefaultSchemaEnumNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }

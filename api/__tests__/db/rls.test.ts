@@ -3,6 +3,8 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import type { Database } from "../../_lib/database.types.js";
 import { createAnonClient, createUserClient } from "../../_lib/supabase.js";
+import { POST } from "../../bookings.js";
+import { POST as groupsApi } from "../../groups.js";
 
 // Интеграционные тесты RLS: только против локального стека (`npx supabase start`).
 // Без SUPABASE_SERVICE_ROLE_KEY весь файл пропускается.
@@ -300,6 +302,239 @@ describe.skipIf(!SERVICE_ROLE_KEY)(
       expect(error).toBeNull();
       expect(data).toEqual([]);
     });
+
+    async function signInApi(key: UserKey) {
+      const { data, error } = await createAnonClient().auth.signInWithPassword({
+        email: users[key].email,
+        password: PASSWORD,
+      });
+      if (error) throw error;
+      const origin = "http://localhost:3000";
+      return (body: object, handler = POST) =>
+        handler(
+          new Request(
+            origin + (handler === POST ? "/api/bookings" : "/api/groups"),
+            {
+              method: "POST",
+              headers: {
+                Origin: origin,
+                "Content-Type": "application/json",
+                Cookie: "buddy_access_token=" + data.session.access_token,
+              },
+              body: JSON.stringify(body),
+            },
+          ),
+        );
+    }
+    it("books through the API with group isolation, conflict checks and usage reports", async () => {
+      const [admin, member, other] = await Promise.all([
+        signInApi("a"),
+        signInApi("b"),
+        signInApi("c"),
+      ]);
+      const add = {
+        action: "add",
+        group_id: g1,
+        name: "Лодка",
+        brand: "Test",
+        model: "100",
+        usage_unit: "km",
+        initial_meter_reading: 0,
+        specs: "Лодка",
+      };
+      expect((await member(add)).status).toBe(403);
+      expect((await admin(add)).status).toBe(200);
+      const schedule = await (await member({ action: "list" })).json();
+      expect(schedule.data.groups[0].groups.name).toBe("Группа 1");
+      const equipment_id = schedule.data.equipment.find(
+        (item: { name: string }) => item.name === "Лодка",
+      ).id;
+      const start = Date.now() + 86400000;
+      const date = (hours: number) =>
+        new Date(start + hours * 3600000).toISOString();
+      const create = {
+        action: "create",
+        equipment_id,
+        starts_at: date(0),
+        ends_at: date(27),
+      };
+      expect((await other(create)).status).toBe(404);
+      expect((await member({ ...create, ends_at: date(0) })).status).toBe(400);
+      const race = await Promise.all([member(create), member(create)]);
+      expect(race.map((r) => r.status).sort()).toEqual([200, 400]);
+      const list = await (await member({ action: "list" })).json();
+      const slot = list.data.slots.find(
+        (s: { equipment_id: string }) => s.equipment_id === equipment_id,
+      );
+      expect(slot.mine).toBe(true);
+      const edit = {
+        action: "edit",
+        id: slot.id,
+        starts_at: date(1),
+        ends_at: date(2),
+      };
+      expect((await admin(edit)).status).toBe(404);
+      expect((await member(edit)).status).toBe(200);
+      expect((await member({ ...create, starts_at: date(2) })).status).toBe(
+        200,
+      );
+      const cancel = { action: "cancel", id: slot.id };
+      expect((await other(cancel)).status).toBe(404);
+      expect((await admin(cancel)).status).toBe(200);
+      const past = await service
+        .from("bookings")
+        .insert({
+          equipment_id,
+          group_id: g1,
+          user_id: users.b.id,
+          starts_at: date(-48),
+          ends_at: date(-47),
+        })
+        .select("id")
+        .single()
+        .throwOnError();
+      const report = {
+        action: "report",
+        id: past.data.id,
+        readings: { start: 10, end: 15 },
+      };
+      const next = {
+        ...create,
+        equipment_id: e1,
+        starts_at: date(72),
+        ends_at: date(73),
+      };
+      expect((await member(next)).status).toBe(403);
+      const blocked = await (await member({ action: "list" })).json();
+      expect(blocked.data.reports[0].equipment.usage_unit).toBe("km");
+      expect((await admin(report)).status).toBe(404);
+      expect((await member(report)).status).toBe(200);
+      expect((await member(next)).status).toBe(200);
+    }, 15000);
+
+    it("requires a single-use invitation and admin approval before booking", async () => {
+      const [admin, first, second] = await Promise.all([
+        signInApi("a"),
+        signInApi("b"),
+        signInApi("c"),
+      ]);
+      const list = { action: "list" };
+      const created = await admin(
+        { action: "create", name: "Походы" },
+        groupsApi,
+      );
+      expect(created.status).toBe(200);
+      const groupId = (await created.json()).data.id;
+      try {
+        const issue = { action: "invite", groupId };
+        async function invite() {
+          const response = await admin(issue, groupsApi);
+          expect(response.status).toBe(200);
+          const { data } = await response.json();
+          expect(data.token).toMatch(/^[a-f0-9]{64}$/);
+          expect(Date.parse(data.expires_at) - Date.now()).toBeCloseTo(
+            48 * 3600000,
+            -5,
+          );
+          return data;
+        }
+        expect((await first(issue, groupsApi)).status).toBe(403);
+        const revoked = await invite();
+        expect(
+          (await second({ action: "revoke", id: revoked.id }, groupsApi))
+            .status,
+        ).toBe(404);
+        expect(
+          (await admin({ action: "revoke", id: revoked.id }, groupsApi)).status,
+        ).toBe(200);
+        expect(
+          (await first({ action: "join", token: revoked.token }, groupsApi))
+            .status,
+        ).toBe(404);
+        const expired = await invite();
+        await service
+          .from("group_invites")
+          .update({ expires_at: new Date(Date.now() - 10000).toISOString() })
+          .eq("id", expired.id)
+          .throwOnError();
+        expect(
+          (await first({ action: "join", token: expired.token }, groupsApi))
+            .status,
+        ).toBe(404);
+        const link = await invite();
+        const join = { action: "join", token: link.token };
+        expect((await admin(join, groupsApi)).status).toBe(400);
+        const preview = await first({ ...join, action: "preview" }, groupsApi);
+        expect((await preview.json()).data.name).toBe("Походы");
+        const race = await Promise.all([
+          first(join, groupsApi),
+          second(join, groupsApi),
+        ]);
+        expect(race.map((r) => r.status).sort()).toEqual([200, 404]);
+        const winner = race[0].ok ? first : second;
+        const email = race[0].ok ? users.b.email : users.c.email;
+        const pending = await (await winner(list, groupsApi)).json();
+        expect(pending.data.applications).toMatchObject([
+          { name: "Походы", status: "pending" },
+        ]);
+        const equipment = await service
+          .from("equipment")
+          .insert({
+            group_id: groupId,
+            name: "Мотоцикл",
+            brand: "KTM",
+            usage_unit: "engine_hours",
+          })
+          .select("id")
+          .single()
+          .throwOnError();
+        const book = {
+          action: "create",
+          equipment_id: equipment.data.id,
+          starts_at: new Date(Date.now() + 3600000).toISOString(),
+          ends_at: new Date(Date.now() + 7200000).toISOString(),
+        };
+        expect((await winner(book)).status).toBe(404);
+        async function application() {
+          const data = (await (await admin(list, groupsApi)).json()).data;
+          const group = data.groups.find(
+            (g: { id: string }) => g.id === groupId,
+          );
+          expect(group.admin).toBe(true);
+          expect(group.requests[0].profiles.email).toBe(email);
+          return { action: "decide", approve: true, id: group.requests[0].id };
+        }
+        const decision = await application();
+        expect((await winner(decision, groupsApi)).status).toBe(404);
+        const next = { action: "join", token: (await invite()).token };
+        expect((await winner(next, groupsApi)).status).toBe(400);
+        expect(
+          (await admin({ ...decision, approve: false }, groupsApi)).status,
+        ).toBe(200);
+        expect((await winner(book)).status).toBe(404);
+        expect((await winner(next, groupsApi)).status).toBe(200);
+        const approve = await application();
+        const spare = await invite();
+        const [accepted, duplicate] = await Promise.all([
+          admin(approve, groupsApi),
+          winner({ action: "join", token: spare.token }, groupsApi),
+        ]);
+        expect(accepted.status).toBe(200);
+        expect(duplicate.status).toBe(400);
+        const unused = await service
+          .from("group_invites")
+          .select("used_at")
+          .eq("id", spare.id)
+          .single()
+          .throwOnError();
+        expect(unused.data.used_at).toBeNull();
+        expect((await admin(approve, groupsApi)).status).toBe(404);
+        expect((await winner(issue, groupsApi)).status).toBe(403);
+        expect((await winner(book)).status).toBe(200);
+      } finally {
+        await service.from("groups").delete().eq("id", groupId).throwOnError();
+      }
+    }, 15000);
 
     // Последний: после него B больше не участник G1.
     it("lets a member leave but not remove the admin", async () => {

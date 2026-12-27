@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Navigate } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";
+import { useInviteHash } from "@/features/groups/invite";
 import type { useAuthSession } from "@/hooks/useAuth";
 
 type Session = ReturnType<typeof useAuthSession>;
@@ -29,7 +30,8 @@ function SessionNotice({ session }: { session: Session }) {
 }
 
 export function ProtectedRoute({ children, session }: ProtectedRouteProps) {
-  if (session.data === null) return <Navigate to="/login" replace />;
+  const invite = useInviteHash();
+  if (session.data === null) return <Navigate to={"/login" + invite} replace />;
 
   const confirmed =
     session.data && session.fetchStatus === "idle" && !session.isError;
@@ -46,7 +48,8 @@ export function GuestRoute({
   children: ReactNode;
   session: Session;
 }) {
-  if (session.data) return <Navigate to="/profile" replace />;
+  const invite = useInviteHash();
+  if (session.data) return <Navigate to={"/profile" + invite} replace />;
   if (session.isLoading) return <p role="status">Проверяем сессию…</p>;
   return <>{children}</>;
 }

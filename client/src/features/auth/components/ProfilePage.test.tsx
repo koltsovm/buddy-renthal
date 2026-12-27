@@ -15,6 +15,12 @@ import ProfilePage from "./ProfilePage";
 
 afterEach(cleanup);
 
+vi.mock("@/features/groups/GroupPanel", () => ({ GroupPanel: () => null }));
+
+vi.mock("@/features/bookings/EquipmentBookings", () => ({
+  EquipmentBookings: () => null,
+}));
+
 vi.mock("@/lib/authApi", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/authApi")>()),
   authApi: { update: vi.fn() },

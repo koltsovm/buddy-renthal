@@ -1,10 +1,16 @@
+import "./Auth.css";
+
+import { ArrowLeft } from "lucide-react";
 import React from "react";
 import { Link, useNavigate } from "react-router-dom";
 
-import { Button } from "@/components/ui/button";
+import { useInviteHash } from "@/features/groups/invite";
 import { useLogin } from "@/hooks/useAuth";
 
+import Brand from "./Brand";
+
 export default function LoginPage() {
+  const invite = useInviteHash();
   const navigate = useNavigate();
   const loginMutation = useLogin();
 
@@ -19,24 +25,23 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gray-50">
-      <div className="w-full max-w-md space-y-6 rounded-lg bg-white p-8 shadow">
-        <div className="mb-4 flex items-center justify-between">
-          <Button size="sm" variant="outline" onClick={() => navigate("/")}>
-            Вернуться на главную
-          </Button>
+    <main className="rl-login-page">
+      <Brand />
+      <div className="rl-login-panel">
+        <button type="button" className="rl-back" onClick={() => navigate("/")}>
+          <ArrowLeft size={18} aria-hidden="true" /> Вернуться на главную
+        </button>
+        <div className="rl-register-heading">
+          <h1>Вход</h1>
+          <p>
+            {invite
+              ? "Войдите, чтобы принять приглашение в группу"
+              : "Войдите в свой аккаунт"}
+          </p>
         </div>
-        <div className="text-center">
-          <h1 className="text-2xl font-bold text-gray-900">Вход</h1>
-          <p className="mt-2 text-gray-600">Войдите в свой аккаунт</p>
-        </div>
-
-        <form className="space-y-4" onSubmit={handleSignIn}>
+        <form className="rl-register-form" onSubmit={handleSignIn}>
           <div>
-            <label
-              htmlFor="email"
-              className="block text-sm font-medium text-gray-700"
-            >
+            <label htmlFor="email" className="rl-field-label">
               Email
             </label>
             <input
@@ -46,15 +51,11 @@ export default function LoginPage() {
               placeholder="Email"
               autoComplete="email"
               required
-              className="mt-1 block w-full rounded-md border-gray-300 px-3 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+              className="rl-field"
             />
           </div>
-
           <div>
-            <label
-              htmlFor="password"
-              className="block text-sm font-medium text-gray-700"
-            >
+            <label htmlFor="password" className="rl-field-label">
               Пароль
             </label>
             <input
@@ -64,31 +65,24 @@ export default function LoginPage() {
               placeholder="Пароль"
               autoComplete="current-password"
               required
-              className="mt-1 block w-full rounded-md border-gray-300 px-3 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+              className="rl-field"
             />
           </div>
-
           <button
             type="submit"
             disabled={loginMutation.isLoading}
-            className={`flex w-full justify-center rounded-md border border-transparent bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${
-              loginMutation.isLoading ? "cursor-not-allowed opacity-70" : ""
-            }`}
+            className="rl-register-submit"
           >
             {loginMutation.isLoading ? "Вход..." : "Войти"}
           </button>
         </form>
-
-        <p className="text-center text-sm text-gray-600">
+        <p className="rl-register-login">
           Нет аккаунта?{" "}
-          <Link
-            to="/register"
-            className="font-medium text-blue-600 hover:text-blue-500"
-          >
+          <Link to={"/register" + invite} className="rl-register-link">
             Зарегистрироваться
           </Link>
         </p>
       </div>
-    </div>
+    </main>
   );
 }

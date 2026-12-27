@@ -1,32 +1,45 @@
 import "./LandingPage.css";
 
-import { ArrowDown, ArrowRight } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import {
+  ArrowDown,
+  ArrowLeft,
+  ArrowRight,
+  ArrowUpRight,
+  User2,
+} from "lucide-react";
+import { useState } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 
+import { useInviteHash } from "@/features/groups/invite";
+
+import Brand from "./Brand";
 import RegisterDialog from "./RegisterDialog";
 
 const stages = [
   {
     photo: "/images/quad.webp",
+    vehicle: "Квадроцикл",
     group: "Лесная тропа",
     title: "Соберите свою группу",
     text: "Договоритесь с друзьями, добавьте технику и отправьте им ссылку-приглашение.",
   },
   {
     photo: "/images/boat.webp",
+    vehicle: "Лодка",
     group: "У причала",
     title: "Выберите время",
     text: "Откройте общий календарь и забронируйте свободный слот для поездки.",
   },
   {
     photo: "/images/snowmobile.webp",
+    vehicle: "Снегоход",
     group: "Северный склон",
     title: "Запишите моточасы",
     text: "После поездки зафиксируйте фактические часы работы техники.",
   },
   {
     photo: "/images/jetski.webp",
+    vehicle: "Гидроцикл",
     group: "Тихая бухта",
     title: "Записывайте расходы",
     text: "Записывайте затраты на топливо, обслуживание и хранение в группе.",
@@ -37,14 +50,14 @@ function Scene({ index }: { index: number }) {
   return (
     <div className="rl-preview">
       <div className="rl-preview-top">
-        <span className="rl-mark">Б</span>
+        <img src="/mark.svg" width="32" alt="" />
         <strong>{stages[index].group}</strong>
         <small>Пример</small>
       </div>
       <div className="rl-preview-body">
         {index === 0 && (
           <>
-            <h3>Группа собственников</h3>
+            <h3>Участники группы</h3>
             <p className="rl-ui-muted">Квадроцикл</p>
             <div className="rl-ui-row">
               <span>Алексей</span>
@@ -111,6 +124,128 @@ function Scene({ index }: { index: number }) {
   );
 }
 
+const vehicles = [
+  { photo: "/images/enduro.webp", vehicle: "Эндуро" },
+  ...stages,
+];
+
+function Hero() {
+  const [selected, setSelected] = useState(0);
+  const move = (offset: number) =>
+    setSelected(
+      (current) => (current + offset + vehicles.length) % vehicles.length,
+    );
+  return (
+    <section className="rl-hero" aria-label="Совместное использование техники">
+      <div className="rl-backdrop">
+        {vehicles.map(({ photo }, index) => (
+          <img
+            key={photo}
+            src={photo}
+            alt=""
+            data-active={index === selected}
+          />
+        ))}
+      </div>
+      <div className="rl-hero-content">
+        <h1>
+          Техника ждёт.
+          <br />
+          <em>Поехали.</em>
+        </h1>
+        <p className="rl-intro">
+          Пользуйтесь техникой вместе с друзьями. Планируйте поездки в общем
+          календаре, ведите учёт моточасов и расходов.
+        </p>
+        <a className="rl-primary" href="#how-it-works">
+          Как это работает <ArrowDown size={20} aria-hidden="true" />
+        </a>
+      </div>
+      <div className="rl-gallery" role="group" aria-label="Виды техники">
+        <div className="rl-thumbnails">
+          <span
+            className="rl-selection"
+            aria-hidden="true"
+            style={{
+              transform: `translateX(calc(${selected} * (100% + var(--gap))))`,
+            }}
+          />
+          {vehicles.map(({ photo, vehicle }, index) => (
+            <button
+              type="button"
+              key={photo}
+              aria-label={vehicle}
+              aria-pressed={selected === index}
+              onClick={() => setSelected(index)}
+            >
+              <img src={photo} alt="" />
+            </button>
+          ))}
+        </div>
+        <div className="rl-controls">
+          <span aria-live="polite" aria-atomic="true">
+            <span key={selected}>{vehicles[selected].vehicle}</span>
+          </span>
+          <button
+            type="button"
+            aria-label="Предыдущее фото"
+            onClick={() => move(-1)}
+          >
+            <ArrowLeft size={22} />
+          </button>
+          <button
+            type="button"
+            aria-label="Следующее фото"
+            onClick={() => move(1)}
+          >
+            <ArrowRight size={22} />
+          </button>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Guide() {
+  const [active, setActive] = useState(0);
+  return (
+    <section
+      id="how-it-works"
+      className="rl-story"
+      aria-labelledby="guide-title"
+    >
+      <div>
+        <h2 id="guide-title">Как это работает</h2>
+        <ol>
+          {stages.map(({ title, text }, index) => (
+            <li key={title}>
+              <h3>
+                <button
+                  type="button"
+                  aria-pressed={index === active}
+                  aria-controls="guide-example"
+                  onClick={() => setActive(index)}
+                >
+                  <span aria-hidden="true">0{index + 1}</span>
+                  {title}
+                  <ArrowUpRight aria-hidden="true" size={22} />
+                </button>
+              </h3>
+              <p>{text}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+      <div id="guide-example" aria-live="polite" aria-atomic="true">
+        <div className="rl-scene" key={active}>
+          <img src={stages[active].photo} alt="" />
+          <Scene index={active} />
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export default function LandingPage({
   authenticated,
 }: {
@@ -118,166 +253,42 @@ export default function LandingPage({
 }) {
   const location = useLocation();
   const navigate = useNavigate();
+  const invite = useInviteHash();
   const registrationOpen = location.pathname === "/register";
   const closeRegistration = () => navigate("/", { replace: true });
-  const section = useRef<HTMLElement>(null);
-  const [active, setActive] = useState(0);
-  const progress = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const update = () => {
-      const element = section.current;
-      if (!element) return;
-      const rect = element.getBoundingClientRect();
-      const distance = Math.max(1, rect.height - window.innerHeight);
-      if (progress.current)
-        progress.current.style.transform = `scaleX(${Math.min(1, Math.max(0, -rect.top / distance))})`;
-      setActive(
-        Math.min(
-          stages.length - 1,
-          Math.max(0, Math.floor((-rect.top / distance) * stages.length)),
-        ),
-      );
-    };
-    window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update);
-    update();
-    return () => {
-      window.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
-    };
-  }, []);
   if (authenticated && registrationOpen)
-    return <Navigate to="/profile" replace />;
-  const stage = stages[active];
+    return <Navigate to={"/profile" + invite} replace />;
   const destination = authenticated ? "/profile" : "/register";
   return (
     <div className="rental-landing">
       <header className="rl-header">
-        <Link to="/" className="rl-brand">
-          <span className="rl-mark">Б</span> Братский прокат
-        </Link>
+        <Brand />
         <nav aria-label="Навигация">
           {!authenticated && (
             <Link to="/login" className="rl-login">
-              Войти
+              <User2 size={18} aria-hidden="true" /> Войти
             </Link>
           )}
           <Link to={destination} className="rl-nav-cta">
             {authenticated ? "Личный кабинет" : "Регистрация"}
+            <ArrowUpRight size={18} aria-hidden="true" />
           </Link>
         </nav>
       </header>
       <main>
-        <section className="rl-hero">
-          <div className="rl-hero-content">
-            <p className="rl-kicker">Для владельцев техники</p>
-            <h1>
-              Техника ждёт.
-              <br />
-              <em>Поехали.</em>
-            </h1>
-            <p className="rl-intro">
-              Эндуро, квадроцикл, снегоход или лодка простаивают? Договоритесь с
-              друзьями и пользуйтесь техникой вместе.
-            </p>
-          </div>
-          <a className="rl-scroll" href="#how-it-works">
-            <span>
-              <ArrowDown size={18} />
-            </span>{" "}
-            Как это работает
-          </a>
-        </section>
-        <section
-          id="how-it-works"
-          ref={section}
-          className="rl-story"
-          aria-label="Как это работает"
-        >
-          <div className="rl-story-inner">
-            {stages.map((item, index) => (
-              <img
-                key={item.photo}
-                className="rl-story-photo"
-                src={item.photo}
-                alt=""
-                loading="lazy"
-                data-active={index === active}
-              />
-            ))}
-            <div className="rl-story-copy">
-              <p className="rl-kicker">Как это работает</p>
-              <h2>{stage.title}</h2>
-              <p>{stage.text}</p>
-              <div className="rl-progress" aria-label="Этапы">
-                <div className="rl-progress-track" aria-hidden="true">
-                  <div ref={progress} />
-                </div>
-                {stages.map((item, index) => (
-                  <button
-                    type="button"
-                    key={item.title}
-                    onClick={() => {
-                      const el = section.current;
-                      if (el)
-                        window.scrollTo({
-                          top:
-                            window.scrollY +
-                            el.getBoundingClientRect().top +
-                            ((el.offsetHeight - window.innerHeight) *
-                              (index + 0.1)) /
-                              stages.length,
-                          behavior: "auto",
-                        });
-                    }}
-                    aria-label={item.title}
-                    aria-current={index === active ? "step" : undefined}
-                  >
-                    0{index + 1}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div className="rl-scenes">
-              {stages.map((item, index) => (
-                <div
-                  key={item.title}
-                  className={
-                    index === active ? "rl-scene is-active" : "rl-scene"
-                  }
-                  aria-hidden={index !== active}
-                >
-                  <Scene index={index} />
-                </div>
-              ))}
-            </div>
-          </div>
-          <ol className="rl-reduced-stages">
-            {stages.map((item, index) => (
-              <li key={item.title}>
-                <img
-                  className="rl-static-photo"
-                  src={item.photo}
-                  alt=""
-                  loading="lazy"
-                />
-                <h3>{item.title}</h3>
-                <p>{item.text}</p>
-                <Scene index={index} />
-              </li>
-            ))}
-          </ol>
-        </section>
+        <Hero />
+        <Guide />
         <section className="rl-end">
-          <p className="rl-kicker">Начните с друзей</p>
           <h2>Пора выезжать.</h2>
           <Link to={destination} className="rl-primary">
-            {authenticated ? "Личный кабинет" : "Зарегистрироваться"}{" "}
-            <ArrowRight size={19} />
+            {authenticated ? "Личный кабинет" : "Зарегистрироваться"}
+            <ArrowRight size={19} aria-hidden="true" />
           </Link>
         </section>
       </main>
-      <footer className="rl-footer">Братский прокат</footer>
+      <footer className="rl-footer">
+        <Brand />
+      </footer>
       {registrationOpen && <RegisterDialog onClose={closeRegistration} />}
     </div>
   );
